@@ -409,22 +409,22 @@ try {
     "Diving",
     "a diving reservation lists the diving prices first",
   );
-  await choose(pick, "Discovery Dive");
+  await choose(pick, "Discovery Dive, 2x selam");
   await choose(pick, "Pemandu selam");
   assert.equal(
-    await form.getByLabel("Jumlah Discovery Dive").inputValue(),
+    await form.getByLabel("Jumlah Discovery Dive, 2x selam").inputValue(),
     "12",
   );
   assert.equal(await form.getByLabel("Jumlah Pemandu selam").inputValue(), "4");
   const amount = form.getByLabel("Nilai reservasi (Rp)");
-  assert.equal(await amount.inputValue(), "17.400.000");
+  assert.equal(await amount.inputValue(), "27.000.000");
   assert.equal(await amount.getAttribute("readonly"), "");
   await form.getByLabel("Jumlah Pemandu selam").fill("3");
-  assert.equal(await amount.inputValue(), "16.650.000");
+  assert.equal(await amount.inputValue(), "26.250.000");
   // A discount typed by hand, as written in a chat.
   await form.getByLabel("Hitung dari paket").uncheck();
-  await amount.fill("Rp 16.000.000");
-  assert.equal(await amount.inputValue(), "16.000.000");
+  await amount.fill("Rp 25.000.000");
+  assert.equal(await amount.inputValue(), "25.000.000");
   shots &&
     (await form
       .locator("fieldset", { hasText: "Nilai dan catatan" })
@@ -443,27 +443,27 @@ try {
       group12.packages.map((p) => [p.key, p.price, p.quantity]),
     ],
     [
-      16000000,
+      25000000,
       true,
       [
-        ["price:diving-discovery-dive", 1200000, 12],
+        ["price:diving-discovery-dive", 2000000, 12],
         ["price:diving-pemandu-selam", 750000, 3],
       ],
     ],
   );
   // Opened again, the lines are there; back to the package total.
   await list.getByRole("button", { name: "Edit" }).click();
-  assert.equal(await amount.inputValue(), "16.000.000");
+  assert.equal(await amount.inputValue(), "25.000.000");
   await form.getByLabel("Hitung dari paket").check();
-  assert.equal(await amount.inputValue(), "16.650.000");
+  assert.equal(await amount.inputValue(), "26.250.000");
   await form.getByRole("button", { name: "Hapus Pemandu selam" }).click();
-  assert.equal(await amount.inputValue(), "14.400.000");
+  assert.equal(await amount.inputValue(), "24.000.000");
   await form.getByRole("button", { name: "Simpan perubahan" }).click();
   await form.waitFor({ state: "detached" });
   group12 = await jakarta();
   assert.deepEqual(
     [group12.amount, group12.amountManual, group12.packages.length],
-    [14400000, undefined, 1],
+    [24000000, undefined, 1],
   );
   // A value typed with dots, without any package.
   await list.getByLabel("Cari reservasi").fill("Rombongan Sorong");

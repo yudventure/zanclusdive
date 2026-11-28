@@ -51,13 +51,21 @@ const state = async () =>
 const order = async (orderId) =>
   (await state()).bookings.find((b) => b.payment?.orderId === orderId);
 // The checkout date is picked from the days with their places left.
+// It may open on another month (a date picked before, near a month's end).
 async function pickDate(date) {
   const day = page.locator(`.plan-dates .slot-day[data-date="${date}"]`);
-  if (!(await day.count()))
+  for (let tries = 0; tries < 3 && !(await day.count()); tries++) {
+    const shown = await page
+      .locator(".plan-dates .slot-day[data-date]")
+      .first()
+      .getAttribute("data-date");
     await page
       .locator(".plan-dates")
-      .getByRole("button", { name: "Next month" })
+      .getByRole("button", {
+        name: date < shown ? "Previous month" : "Next month",
+      })
       .click();
+  }
   if ((await day.getAttribute("aria-pressed")) !== "true") await day.click();
 }
 async function fillForm(name, participants = "2") {
@@ -119,15 +127,15 @@ try {
   // cart bar and its checkout appear with the first package.
   assert.equal(await page.locator(".activity-cart-bar").count(), 0);
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   assert.match(
     await page.locator(".plan-cart").textContent(),
-    /Discovery Dive\s*IDR\s?1,200,000 \/ person/,
+    /Discovery Dive, 1 dive\s*IDR\s?1,800,000 \/ person/,
   );
   assert.match(
     await page.locator(".activity-cart-bar").textContent(),
-    /Cart · 1 package[\s\S]*Total to pay IDR\s?1,200,000/,
+    /Cart · 1 package[\s\S]*Total to pay IDR\s?1,800,000/,
   );
   await page.locator(".activity-cart-bar .button").click();
   await fillForm("Tamu Lunas");
@@ -135,7 +143,7 @@ try {
   assert.equal(await page.locator("#pay-quantity").count(), 0);
   assert.match(
     await page.locator(".pay-total").textContent(),
-    /^Total to pay\s*IDR\s?1,200,000 × 2 people\s*IDR\s?2,400,000$/,
+    /^Total to pay\s*IDR\s?1,800,000 × 2 people\s*IDR\s?3,600,000$/,
   );
   // Over 30 participants is for WhatsApp, not online payment.
   await page.locator("#inquiry-participants").fill("31");
@@ -161,21 +169,21 @@ try {
   );
   assert.match(
     await page.locator(".plan-summary-total").textContent(),
-    /IDR\s?2,400,000$/,
+    /IDR\s?3,600,000$/,
   );
   assert.match(await page.locator(".pay-sandbox").textContent(), /test mode/);
   if (process.env.SHOT_DIR)
     await page.locator("#inquiry").screenshot({
       path: process.env.SHOT_DIR + "/pay-summary-desktop.png",
     });
-  await page.getByRole("button", { name: /Pay IDR\s?2,400,000/ }).click();
+  await page.getByRole("button", { name: /Pay IDR\s?3,600,000/ }).click();
   await page.waitForURL(new RegExp(`127.0.0.1:${port}/pay/`));
   const paidId = new URL(page.url()).pathname.split("/").pop();
   const sent = mock.orders.get(paidId);
-  assert.equal(sent.amount, 2400000);
+  assert.equal(sent.amount, 3600000);
   assert.deepEqual(
     sent.items.map((i) => [i.price, i.quantity]),
-    [[1200000, 2]],
+    [[1800000, 2]],
   );
   assert.equal(sent.customer.email, "tamu@example.com");
   let booking = await order(paidId);
@@ -189,21 +197,21 @@ try {
   );
   assert.match(
     await page.locator(".zs-details").textContent(),
-    /Diving[\s\S]*Discovery Dive × 2[\s\S]*IDR\s?2,400,000/,
+    /Diving[\s\S]*Discovery Dive, 1 dive × 2[\s\S]*IDR\s?3,600,000/,
   );
   booking = await order(paidId);
   assert.equal(booking.status, "confirmed");
   assert.equal(booking.payment.status, "paid");
   assert.equal(booking.experience, "diving");
   assert.equal(booking.startDate, today);
-  assert.equal(booking.amount, 2400000);
+  assert.equal(booking.amount, 3600000);
   // It is on today's date in the admin calendar and overview.
   await a.goto(base + "/admin/calendar", { waitUntil: "networkidle" });
   assert.ok((await a.locator(".calendar-booking.paid").count()) >= 1);
   await a.goto(base + "/admin/payments", { waitUntil: "networkidle" });
   assert.match(
     await a.locator(".admin-table").textContent(),
-    /Tamu Lunas[\s\S]*Discovery Dive × 2[\s\S]*Lunas/,
+    /Tamu Lunas[\s\S]*Discovery Dive, 1(x selam| dive) × 2[\s\S]*Lunas/,
   );
 
   // A notification not signed with this server key is only a reason to ask
@@ -248,7 +256,9 @@ try {
   // An unpaid order that expires cancels its booking.
   await page.goto(base + "/id/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Tambahkan Discovery Dive ke keranjang" })
+    .getByRole("button", {
+      name: "Tambahkan Discovery Dive, 1x selam ke keranjang",
+    })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   await fillForm("Tamu Batal", "1");
@@ -300,7 +310,7 @@ try {
   // and an add-on from the checkout.
   await page.goto(base + "/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   // Without a date, the checkout starts at the days and their places.
@@ -364,7 +374,7 @@ try {
     ],
     [
       [
-        { item: 0, itemName: "Discovery Dive", quantity: 1 },
+        { item: 0, itemName: "Discovery Dive, 1x selam", quantity: 1 },
         { addOn: "extras-dokumentasi", itemName: "Foto", quantity: 1 },
       ],
       409,
@@ -575,7 +585,7 @@ try {
   // Still unsure: the same summary goes to WhatsApp instead.
   await page.goto(base + "/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   await fillForm("Tamu Ragu", "3");
@@ -599,7 +609,7 @@ try {
   ).searchParams.get("text");
   assert.match(
     ask,
-    /Tamu Ragu[\s\S]*Package: Discovery Dive × 3 people\nStandard fare\nEstimated cost: IDR\s?3,600,000/,
+    /Tamu Ragu[\s\S]*Package: Discovery Dive, 1 dive × 3 people\nStandard fare\nEstimated cost: IDR\s?5,400,000/,
   );
   // And back to paying online.
   await page.getByRole("button", { name: "Ready? Pay online now" }).click();
@@ -655,7 +665,7 @@ try {
     /1 of 30 places left/,
   );
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.getByRole("button", { name: "Checkout for this date" }).click();
   await fillForm("Tamu Penuh", "2");
@@ -681,7 +691,7 @@ try {
     headers: { Origin: base, "x-real-ip": "203.0.113.9" },
     data: {
       activity: "diving",
-      lines: [{ item: 0, itemName: "Discovery Dive", quantity: 2 }],
+      lines: [{ item: 0, itemName: "Discovery Dive, 1x selam", quantity: 2 }],
       name: "Tamu Penuh",
       whatsapp: "081234567890",
       email: "",

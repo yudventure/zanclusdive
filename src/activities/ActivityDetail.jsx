@@ -3,7 +3,12 @@ import { useEffect, useState, useRef } from "react";
 import ScrollEffects from "../components/ScrollEffects.jsx";
 import { photoSrcSet } from "../photography.js";
 import { activityInquiry } from "../activity-model.js";
-import { addOnItems, priceIncludes, priceText } from "../price-list.js";
+import {
+  addOnItems,
+  priceIncludes,
+  priceExcludes,
+  priceText,
+} from "../price-list.js";
 import { dictionary, formatIDR, localeHref } from "../i18n.js";
 import LanguageSwitch from "../components/LanguageSwitch.jsx";
 import ActivityCards from "./ActivityCards.jsx";
@@ -1081,6 +1086,7 @@ export default function ActivityDetail({
                       {prices.map((item, index) => {
                         const name = priceText(item.name, locale);
                         const included = priceIncludes(item, locale);
+                        const excluded = priceExcludes(item, locale);
                         const payable = packages.some(
                           (entry) => entry.index === index,
                         );
@@ -1116,6 +1122,16 @@ export default function ActivityDetail({
                                     <li key={line}>{line}</li>
                                   ))}
                                 </ul>
+                              )}
+                              {excluded.length > 0 && (
+                                <div className="activity-price-excludes">
+                                  <b>{p.excludesTitle}</b>
+                                  <ul aria-label={p.excludesLabel(name)}>
+                                    {excluded.map((line) => (
+                                      <li key={line}>{line}</li>
+                                    ))}
+                                  </ul>
+                                </div>
                               )}
                             </span>
                             <div className="activity-price-foot">

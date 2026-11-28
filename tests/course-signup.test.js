@@ -6,6 +6,8 @@ import {
   courseMinAge,
   courseProfile,
   defaultCourses,
+  validateCourses,
+  withCourses,
 } from "../src/course-model.js";
 
 const advanced = defaultCourses.items.find((c) => c.id === "advanced");
@@ -102,4 +104,31 @@ test("the WhatsApp message carries the answers and needs an email", () => {
       courseInquiry(advanced, { ...details, email: "" }, "2030-01-01", "id"),
     /Isi email/,
   );
+});
+
+test("the Discovery Dive course takes the 2026 price once", () => {
+  const discovery = (courses) =>
+    courses.items.find((c) => c.id === "discovery").price;
+  assert.equal(discovery(defaultCourses), 2000000);
+  assert.deepEqual(validateCourses(defaultCourses), defaultCourses);
+  // Saved before 2026 at the price it shipped with: it moves, once.
+  const old = structuredClone(defaultCourses);
+  delete old.revision;
+  old.items.find((c) => c.id === "discovery").price = 1200000;
+  const moved = withCourses({ courses: old }).courses;
+  assert.equal(discovery(moved), 2000000);
+  assert.equal(moved.revision, 1);
+  // A price the owner set before stays, and so does one set since.
+  old.items.find((c) => c.id === "discovery").price = 1500000;
+  assert.equal(discovery(withCourses({ courses: old }).courses), 1500000);
+  const kept = validateCourses({
+    ...moved,
+    items: moved.items.map((c) =>
+      c.id === "discovery" ? { ...c, price: 1200000 } : c,
+    ),
+  });
+  assert.equal(discovery(withCourses({ courses: kept }).courses), 1200000);
+  // Content read twice is left as it is.
+  const content = { courses: moved };
+  assert.equal(withCourses(content), content);
 });

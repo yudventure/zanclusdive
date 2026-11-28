@@ -209,7 +209,7 @@ try {
   response = await pay({
     activity: "diving",
     lines: [
-      { item: 0, itemName: "Discovery Dive", quantity: 1 },
+      { item: 0, itemName: "Discovery Dive, 1x selam", quantity: 1 },
       {
         addOn: "shop:sewa-kamera-bawah-air-tg-5",
         itemName: "Underwater camera TG-5",

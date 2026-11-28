@@ -6,6 +6,10 @@ import { dictionary } from "./i18n.js";
 
 const t = (id, en) => ({ id, en });
 export const courseLimit = 8;
+// Changes made to saved courses once: 1 the Discovery Dive course takes
+// the 2026 price of a Discovery Dive with 2 dives (Rp 2.000.000), while it
+// still has the price it shipped with. A price the owner set stays.
+export const courseRevision = 1;
 
 export const defaultCourses = {
   items: [
@@ -17,7 +21,7 @@ export const defaultCourses = {
       duration: t("Setengah hari", "Half day"),
       depth: t("Hingga 12 m", "Down to 12 m"),
       age: t("Usia 10+", "Age 10+"),
-      price: 1200000,
+      price: 2000000,
       unit: t("/ orang", "/ person"),
       summary: t(
         "Pengalaman pertama di bawah air tanpa lisensi. Pemandu mendampingi dari awal sampai naik lagi ke perahu.",
@@ -155,6 +159,7 @@ export const defaultCourses = {
       logoRatio: 0,
     },
   ],
+  revision: courseRevision,
 };
 export const partnerLimit = 12;
 
@@ -181,10 +186,25 @@ const logoRatio = (value) => {
     : 0;
 };
 
+const shippedDiscoveryPrice = 1200000;
+export function withCourseRevisions(courses) {
+  if (!courses || (Number(courses.revision) || 0) >= courseRevision)
+    return courses;
+  const items = Array.isArray(courses.items)
+    ? courses.items.map((course) =>
+        course?.id === "discovery" && course.price === shippedDiscoveryPrice
+          ? { ...course, price: 2000000 }
+          : course,
+      )
+    : courses.items;
+  return { ...courses, items, revision: courseRevision };
+}
+
 export function withCourses(content) {
-  return content.courses
-    ? content
-    : { ...content, courses: structuredClone(defaultCourses) };
+  if (!content.courses)
+    return { ...content, courses: structuredClone(defaultCourses) };
+  const courses = withCourseRevisions(content.courses);
+  return courses === content.courses ? content : { ...content, courses };
 }
 
 // Text in the page language, falling back to Indonesian.
@@ -280,6 +300,7 @@ export function validateCourses(input) {
       };
     }),
     partners: validatePartners(input.partners),
+    revision: Number(input.revision) || 0,
   };
 }
 

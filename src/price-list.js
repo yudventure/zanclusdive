@@ -422,13 +422,12 @@ function withIds(list) {
   return out;
 }
 
-// Beside the dives, the diving page offers its gear, the cameras and the
-// photo and video service as add-ons. Snorkeling and trips start without.
+// Beside the dives, the diving page offers the dive computer, the cameras
+// and the photo and video service as add-ons; the divemaster and the dive
+// gear come with every package (diving2026). Snorkeling and trips start
+// without.
 const defaultAddOnNames = {
   diving: [
-    ["extras", "Pemandu selam"],
-    ["rentalScuba", "Perlengkapan scuba"],
-    ["rentalTank", "Tabung + isi ulang"],
     ["rentalTools", "Dive computer D4i"],
     ["rentalCamera", "Kamera bawah air TG-5"],
     ["rentalCamera", "Kamera TG-5 + perlengkapan"],
@@ -468,10 +467,11 @@ const movedFromDiving = {
 
 // Changes made to saved lists once, in order: 1 the fun dives, 2 a photo
 // on the diving packages, 3 what they include as a list, 4 the dive guide
-// moved from the diving packages to Layanan tambahan as a diving add-on.
-// A list saved since keeps what the owner made of them, deleted packages
-// and removed photos included.
-export const priceRevision = 4;
+// moved from the diving packages to Layanan tambahan as a diving add-on,
+// 5 the diving price list of 2026 (diving2026). A list saved since keeps
+// what the owner made of them, deleted packages and removed photos
+// included.
+export const priceRevision = 5;
 // The dive guide keeps its id when it moves, so reservations that priced
 // it and its add-on point at the same item.
 const guideId = "diving-pemandu-selam";
@@ -498,6 +498,184 @@ const packagePhotos = [
   ],
   ["diving-fun-dive-piaynemo", "Fun Dive Piaynemo", "/assets/photos/trip.webp"],
 ];
+// The diving price list for 2026, sent by the owner in November 2026 from
+// the dive operator. Every package has the boat and crew, a divemaster,
+// the dive gear, drinks and snacks, and the dive site fees, and none has
+// the marine park fee, tips, personal costs or insurance. Licensed fun
+// dives in central Raja Ampat (Kri, Mansuar, Arborek) go from two divers,
+// Waigeo (a morning dive at Friwen Wall and Five Rocks) and Piaynemo from
+// four, and the Discovery Dive needs no licence, in one, two or three
+// dives. "was" is the name a package had in lists saved without ids.
+const included2026 = [
+  [
+    "Perahu dan kru",
+    "Divemaster",
+    "Alat selam lengkap",
+    "Kopi, teh, air minum, snack & buah",
+    "Biaya lokasi selam",
+  ],
+  [
+    "Boat and crew",
+    "Divemaster",
+    "Full dive gear",
+    "Coffee, tea, drinking water, snacks & fruit",
+    "Dive site fees",
+  ],
+];
+const excluded2026 = [
+  [
+    "Retribusi taman laut Raja Ampat",
+    "Tip untuk divemaster dan kru",
+    "Pengeluaran pribadi",
+    "Asuransi",
+  ],
+  [
+    "Raja Ampat marine park fee",
+    "Tips for the divemaster and crew",
+    "Personal expenses",
+    "Insurance",
+  ],
+];
+const diving2026 = [
+  [
+    "diving-discovery-dive-1",
+    ["Discovery Dive, 1x selam", "Discovery Dive, 1 dive"],
+    [
+      "Tanpa lisensi selam, ditemani pemandu",
+      "No dive licence needed, with a guide",
+    ],
+    1800000,
+    ["/ orang", "/ person"],
+    "/assets/photos/gallery-dive.webp",
+  ],
+  [
+    "diving-discovery-dive",
+    ["Discovery Dive, 2x selam", "Discovery Dive, 2 dives"],
+    [
+      "Tanpa lisensi selam, ditemani pemandu",
+      "No dive licence needed, with a guide",
+    ],
+    2000000,
+    ["/ orang", "/ person"],
+    "/assets/photos/gallery-dive.webp",
+    "Discovery Dive",
+  ],
+  [
+    "diving-discovery-dive-3",
+    ["Discovery Dive, 3x selam", "Discovery Dive, 3 dives"],
+    [
+      "Tanpa lisensi selam, ditemani pemandu",
+      "No dive licence needed, with a guide",
+    ],
+    2500000,
+    ["/ orang", "/ person"],
+    "/assets/photos/fan-turtle.webp",
+  ],
+  [
+    "diving-fun-dive-waigeo",
+    ["Fun Dive Waigeo", "Fun Dive Waigeo"],
+    [
+      "2x selam pagi di Friwen Wall & Five Rocks, min. 4 penyelam berlisensi",
+      "2 morning dives at Friwen Wall & Five Rocks, min. 4 licensed divers",
+    ],
+    2450000,
+    ["/ penyelam", "/ diver"],
+    "/assets/photos/fan-coral.webp",
+    "Fun Dive Pesisir Waigeo",
+  ],
+  [
+    "diving-fun-dive-dampier",
+    [
+      "Fun Dive Kri, Mansuar & Arborek, 2x selam",
+      "Fun Dive Kri, Mansuar & Arborek, 2 dives",
+    ],
+    [
+      "Raja Ampat bagian tengah, min. 2 penyelam berlisensi",
+      "Central Raja Ampat, min. 2 licensed divers",
+    ],
+    2700000,
+    ["/ penyelam", "/ diver"],
+    "/assets/photos/banner-penyu.webp",
+    "Fun Dive Kri, Mansuar & Arborek",
+  ],
+  [
+    "diving-fun-dive-dampier-3",
+    [
+      "Fun Dive Kri, Mansuar & Arborek, 3x selam",
+      "Fun Dive Kri, Mansuar & Arborek, 3 dives",
+    ],
+    [
+      "Raja Ampat bagian tengah, min. 2 penyelam berlisensi",
+      "Central Raja Ampat, min. 2 licensed divers",
+    ],
+    3000000,
+    ["/ penyelam", "/ diver"],
+    "/assets/photos/ocean-manta.webp",
+  ],
+  [
+    "diving-fun-dive-piaynemo",
+    ["Fun Dive Piaynemo", "Fun Dive Piaynemo"],
+    [
+      "2x selam di Melissa's Garden & Batu Rufas, min. 4 penyelam berlisensi",
+      "2 dives at Melissa's Garden & Batu Rufas, min. 4 licensed divers",
+    ],
+    4000000,
+    ["/ penyelam", "/ diver"],
+    "/assets/photos/trip.webp",
+    "Fun Dive Piaynemo",
+  ],
+].map(
+  ([
+    id,
+    [nameId, nameEn],
+    [infoId, infoEn],
+    price,
+    [unitId, unitEn],
+    image,
+    was,
+  ]) => ({
+    entry: {
+      id,
+      ...item(nameId, nameEn, infoId, infoEn, price, unitId, unitEn),
+      includes: { id: [...included2026[0]], en: [...included2026[1]] },
+      excludes: { id: [...excluded2026[0]], en: [...excluded2026[1]] },
+      image,
+    },
+    was,
+  }),
+);
+// The same gear before it moved to the Dive Shop has its price list id.
+const includedIn2026 = [
+  guideId,
+  shopAddOn + "sewa-perlengkapan-scuba",
+  shopAddOn + "sewa-tabung-isi-ulang",
+  "rentalscuba-perlengkapan-scuba",
+  "rentaltank-tabung-isi-ulang",
+];
+// The 2026 packages take the place of the ones saved, keeping a photo the
+// owner uploaded for one, and the owner's own packages follow them while
+// the list has room (8 a list).
+function withDiving2026(diving) {
+  const mine = (entry, { entry: { id }, was }) =>
+    entry?.id === id || (was && !entry?.id && entry?.name?.id === was);
+  const official = diving2026.map((pkg) => {
+    const saved = diving.find((entry) => mine(entry, pkg));
+    const fresh = structuredClone(pkg.entry);
+    const own =
+      saved?.image && !packagePhotos.some(([, , url]) => url === saved.image);
+    return own ? { ...fresh, image: saved.image } : fresh;
+  });
+  const others = diving.filter(
+    (entry) => entry && !diving2026.some((pkg) => mine(entry, pkg)),
+  );
+  // Gear and documentation of the oldest lists move out of diving next
+  // (withPriceList), so they do not take a package's place.
+  const leaving = (entry) => !entry.id && movedFromDiving[entry.name?.id];
+  return [
+    ...[...official, ...others.filter((entry) => !leaving(entry))].slice(0, 8),
+    ...others.filter(leaving),
+  ];
+}
 export function withRevisions(list) {
   const revision = Number(list.revision) || 0;
   if (revision >= priceRevision) return list;
@@ -548,6 +726,16 @@ export function withRevisions(list) {
       if (addOns && !chosen.includes(guide.id) && chosen.length < addOnLimit)
         addOns = { ...addOns, diving: [guide.id, ...chosen] };
     }
+  }
+  if (revision < 5) {
+    diving = withDiving2026(diving);
+    // The divemaster and the dive gear come with every 2026 package, so
+    // they are no longer offered as paid add-ons beside them.
+    if (addOns?.diving)
+      addOns = {
+        ...addOns,
+        diving: addOns.diving.filter((id) => !includedIn2026.includes(id)),
+      };
   }
   return {
     ...list,
@@ -775,6 +963,7 @@ export function validatePriceList(input, products = []) {
             );
           // What it includes and its photo are kept only when set.
           const included = lines(entry.includes);
+          const excluded = lines(entry.excludes);
           const image =
             typeof entry.image === "string" && entry.image.trim()
               ? imageURL(entry.image)
@@ -787,6 +976,9 @@ export function validatePriceList(input, products = []) {
             unit: text(entry.unit, "Satuan", 20, false),
             ...(included.id.length || included.en.length
               ? { includes: included }
+              : {}),
+            ...(excluded.id.length || excluded.en.length
+              ? { excludes: excluded }
               : {}),
             ...(image ? { image } : {}),
           };
@@ -875,3 +1067,8 @@ export const priceIncludes = (item, locale) =>
   (locale === "en" && item?.includes?.en?.length
     ? item.includes.en
     : item?.includes?.id) ?? [];
+// What a package does not include (the park fee, tips), the same way.
+export const priceExcludes = (item, locale) =>
+  (locale === "en" && item?.excludes?.en?.length
+    ? item.excludes.en
+    : item?.excludes?.id) ?? [];

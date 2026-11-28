@@ -176,7 +176,9 @@ try {
         headers: { ...headers, "x-real-ip": ip },
         data: {
           activity: "diving",
-          lines: [{ item: 0, itemName: "Discovery Dive", quantity: 2 }],
+          lines: [
+            { item: 0, itemName: "Discovery Dive, 1x selam", quantity: 2 },
+          ],
           name,
           whatsapp: "081234567890",
           email: "tamu@example.com",

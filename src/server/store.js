@@ -17,6 +17,7 @@ import {
   withActivityRefresh,
 } from "../content-i18n.js";
 import { withPriceList } from "../price-list.js";
+import { withCourses } from "../course-model.js";
 import { withCalendar } from "../calendar-model.js";
 import { rememberLocks } from "../developer.js";
 import { agentHolds } from "../agent-calendar.js";
@@ -78,13 +79,15 @@ async function storedContent() {
   return {
     content: withSplitProducts(
       withCalendar(
-        withPriceList(
-          withActivityRefresh(
-            withRajaAmpatTitle(
-              withTranslations(
-                withActivities(
-                  withPhotography(
-                    withContactFields(withShop(JSON.parse(rows[0].payload))),
+        withCourses(
+          withPriceList(
+            withActivityRefresh(
+              withRajaAmpatTitle(
+                withTranslations(
+                  withActivities(
+                    withPhotography(
+                      withContactFields(withShop(JSON.parse(rows[0].payload))),
+                    ),
                   ),
                 ),
               ),

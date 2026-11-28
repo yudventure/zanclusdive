@@ -38,8 +38,8 @@ test("the website's prices are offered to the booking form", () => {
     all.find((i) => i.key === "price:diving-discovery-dive"),
     {
       key: "price:diving-discovery-dive",
-      name: "Discovery Dive",
-      price: 1200000,
+      name: "Discovery Dive, 2x selam",
+      price: 2000000,
       unit: "/ orang",
     },
   );
@@ -53,7 +53,7 @@ test("the website's prices are offered to the booking form", () => {
   assert.ok(
     !bookingPriceGroups(noPrice)
       .flatMap((g) => g.items)
-      .some((i) => i.key === "price:diving-discovery-dive"),
+      .some((i) => i.key === "price:diving-discovery-dive-1"),
   );
   assert.equal(groupsFor(groups, "snorkeling")[0].label, "Snorkeling");
   assert.equal(groupsFor(groups, "shop")[0].label, "Sewa alat Dive Shop");

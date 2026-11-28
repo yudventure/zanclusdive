@@ -120,7 +120,7 @@ async function pickDate(date) {
 async function diveSummary(name) {
   await page.goto(base + "/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   await page.locator("#inquiry-name").fill(name);
@@ -244,16 +244,16 @@ try {
   );
   assert.match(
     await page.locator(".pay-submit").textContent(),
-    /^Pay IDR\s?2,400,000/,
+    /^Pay IDR\s?3,600,000/,
   );
   await methods.getByText("PayPal", { exact: true }).click();
   assert.match(
     await page.locator(".pay-submit").textContent(),
-    /^Pay USD 150\.00 with PayPal/,
+    /^Pay USD 225\.00 with PayPal/,
   );
   assert.match(
     await page.locator(".pay-notes").textContent(),
-    /About USD 150\.00 on PayPal[\s\S]*PayPal test mode/,
+    /About USD 225\.00 on PayPal[\s\S]*PayPal test mode/,
   );
   await methods.getByText("Bank transfer", { exact: true }).click();
   assert.match(
@@ -294,7 +294,7 @@ try {
   );
   assert.match(
     await page.locator(".zs-details").textContent(),
-    /Transfer total\s*IDR\s?2,400,000[\s\S]*Transfer by/,
+    /Transfer total\s*IDR\s?3,600,000[\s\S]*Transfer by/,
   );
   assert.match(
     decodeURIComponent(
@@ -303,7 +303,7 @@ try {
         .first()
         .getAttribute("href"),
     ),
-    /I've transferred IDR\s?2,400,000 for order ZC-/,
+    /I've transferred IDR\s?3,600,000 for order ZC-/,
   );
   if (shots)
     await page.screenshot({ path: shots + "/pay-transfer-finish.png" });
@@ -314,7 +314,7 @@ try {
   );
   assert.deepEqual(
     [booking.payment.method, booking.payment.status, booking.payment.amount],
-    ["transfer", "unpaid", 2400000],
+    ["transfer", "unpaid", 3600000],
   );
   assert.ok(Date.parse(booking.payment.dueAt) > Date.now());
   const team = await nextMail("tim@zanclus.test", mark, /^Booking baru/);
@@ -353,7 +353,7 @@ try {
   assert.equal(await notice.locator("h2").textContent(), "Tamu Transfer");
   assert.match(
     await notice.locator(".admin-notice-rows").textContent(),
-    /Diving[\s\S]*2 orang[\s\S]*Rp\s?2\.400\.000[\s\S]*Menunggu transfer bank, batas/,
+    /Diving[\s\S]*2 orang[\s\S]*Rp\s?3\.600\.000[\s\S]*Menunggu transfer bank, batas/,
   );
   if (shots)
     await notice.screenshot({ path: shots + "/admin-booking-notice.png" });
@@ -388,14 +388,14 @@ try {
   mark = smtp.messages.length;
   await page.locator(".pay-submit").click();
   await page.waitForURL(new RegExp(`127.0.0.1:${paypalPort}/approve/`));
-  assert.equal(await page.locator("#amount").textContent(), "USD 150.00");
+  assert.equal(await page.locator("#amount").textContent(), "USD 225.00");
   const paypalId = new URL(page.url()).pathname.split("/").pop();
   const sent = paypal.orders.get(paypalId);
   assert.match(sent.description, /Discovery Dive/);
   booking = await order(sent.customId);
   assert.deepEqual(
     [booking.payment.provider, booking.payment.status, booking.payment.usd],
-    ["paypal", "pending", "150.00"],
+    ["paypal", "pending", "225.00"],
   );
   assert.equal(booking.payment.paypalId, paypalId);
   assert.match(
@@ -439,7 +439,7 @@ try {
   await a.goto(base + "/admin/payments", { waitUntil: "networkidle" });
   assert.match(
     await a.locator(".admin-table").textContent(),
-    /PayPal · USD 150\.00 · /,
+    /PayPal · USD 225\.00 · /,
   );
 
   // A guest who cancels on PayPal: nothing is held.

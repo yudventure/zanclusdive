@@ -340,7 +340,9 @@ try {
   });
   await page.goto(base + "/id/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Tambahkan Discovery Dive ke keranjang" })
+    .getByRole("button", {
+      name: "Tambahkan Discovery Dive, 1x selam ke keranjang",
+    })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   await page.locator("#inquiry-name").fill("Tamu Diving");
@@ -363,11 +365,11 @@ try {
   await plan.locator(".voucher-applied").waitFor();
   assert.match(
     spaced(await plan.locator(".plan-summary-list").textContent()),
-    /Kupon DIVE15 ?−Rp 180\.000/,
+    /Kupon DIVE15 ?−Rp 270\.000/,
   );
   assert.match(
     spaced(await plan.locator(".plan-summary-total").textContent()),
-    /Rp 1\.020\.000$/,
+    /Rp 1\.530\.000$/,
   );
   shots && (await plan.screenshot({ path: `${shots}/kupon-diving.png` }));
   await plan.locator(".pay-submit").click();
@@ -377,11 +379,11 @@ try {
   );
   assert.deepEqual(divingOrder.items.at(-1), {
     id: "voucher-DIVE15",
-    price: -180000,
+    price: -270000,
     quantity: 1,
     name: "Kupon DIVE15",
   });
-  assert.equal(divingOrder.amount, 1020000);
+  assert.equal(divingOrder.amount, 1530000);
 
   // Gear servicing takes its own voucher.
   await page.goto(base + "/id/service#regulator", {

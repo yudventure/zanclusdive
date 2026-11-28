@@ -1451,3 +1451,46 @@ nav.open .nav-sub a {
   margin: 0;
   padding: 0;
 }
+/* What a package does not include, muted under what it includes. */
+.activity-price-excludes {
+  margin-top: 12px;
+}
+.activity-price-excludes b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b8188;
+}
+.activity-price-excludes ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-price-excludes li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #57717a;
+}
+/* A small muted cross beside each item, the counterpart of the ticks. */
+.activity-price-excludes li::before,
+.activity-price-excludes li::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 9px;
+  width: 11px;
+  height: 2px;
+  border-radius: 2px;
+  background: #9fb2b7;
+  transform: rotate(45deg);
+}
+.activity-price-excludes li::after {
+  transform: rotate(-45deg);
+}

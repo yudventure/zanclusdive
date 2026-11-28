@@ -176,7 +176,7 @@ test("package price list validates, migrates and keeps both languages", async ()
     await import("../src/price-list.js");
   const gear = defaultContent.shop.products;
   assert.deepEqual(validatePriceList(defaultPriceList, gear), defaultPriceList);
-  assert.equal(defaultPriceList.diving[0].price, 1200000);
+  assert.equal(defaultPriceList.diving[0].price, 1800000);
   const legacy = structuredClone(defaultContent);
   delete legacy.priceList;
   assert.deepEqual(withPriceList(legacy).priceList, defaultPriceList);
@@ -193,14 +193,10 @@ test("package price list validates, migrates and keeps both languages", async ()
   older.priceList = { diving: [], snorkeling: [], trip: [] };
   const moved = withPriceList(older);
   const migrated = moved.priceList;
-  // An older list gets the fun dive packages once.
+  // An older list gets the 2026 diving packages once.
   assert.deepEqual(
     migrated.diving.map((item) => item.id),
-    [
-      "diving-fun-dive-waigeo",
-      "diving-fun-dive-dampier",
-      "diving-fun-dive-piaynemo",
-    ],
+    defaultPriceList.diving.map((item) => item.id),
   );
   // Its rental lists were the defaults, already Dive Shop products: none
   // is copied.

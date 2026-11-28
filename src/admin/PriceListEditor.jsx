@@ -231,15 +231,16 @@ export default function PriceListEditor({
   }
   // One line per thing the package includes; blank lines are dropped when
   // the list is saved.
-  function setIncludes(id, lang, lines) {
+  // "field" is includes, or excludes for what is not included.
+  function setIncludes(id, lang, lines, field = "includes") {
     update(group, (list) =>
       list.map((entry) =>
         entry.id === id
           ? {
               ...entry,
-              includes: {
-                id: entry.includes?.id ?? [],
-                en: entry.includes?.en ?? [],
+              [field]: {
+                id: entry[field]?.id ?? [],
+                en: entry[field]?.en ?? [],
                 [lang]: lines,
               },
             }
@@ -409,6 +410,34 @@ export default function PriceListEditor({
                       value={(item.includes?.[lang] ?? []).join("\n")}
                       onChange={(e) =>
                         setIncludes(item.id, lang, e.target.value.split("\n"))
+                      }
+                    />
+                  </Field>
+                ))}
+              </div>
+            )}
+            {priceGroups.includes(group) && (
+              <div className="admin-form-grid admin-price-includes">
+                {[
+                  ["id", "Belum termasuk (Indonesia)", "Asuransi"],
+                  ["en", "Not included (English)", "Insurance"],
+                ].map(([lang, label, placeholder]) => (
+                  <Field
+                    key={lang}
+                    label={label}
+                    hint={`Satu per baris, maksimal ${includeLimit}. Tampil di bawah daftar Termasuk, misalnya retribusi taman laut, tip, dan asuransi.`}
+                  >
+                    <textarea
+                      rows={4}
+                      placeholder={placeholder}
+                      value={(item.excludes?.[lang] ?? []).join("\n")}
+                      onChange={(e) =>
+                        setIncludes(
+                          item.id,
+                          lang,
+                          e.target.value.split("\n"),
+                          "excludes",
+                        )
                       }
                     />
                   </Field>

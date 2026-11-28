@@ -67,7 +67,7 @@ async function pickDay(scope, date) {
 async function bookDiving({ fare, date, people, name, check }) {
   await page.goto(base + "/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   await page.locator("#inquiry-participants").fill(String(people));
@@ -133,35 +133,35 @@ try {
     check: async () => {
       assert.match(
         await page.locator(".plan-fares").textContent(),
-        /Choose your fare[\s\S]*Standard[\s\S]*Base price[\s\S]*No refund[\s\S]*Comfort[\s\S]*\+IDR\s?240,000[\s\S]*up to 2 days before[\s\S]*Flexi[\s\S]*\+IDR\s?480,000[\s\S]*refund up to 7 days before/,
+        /Choose your fare[\s\S]*Standard[\s\S]*Base price[\s\S]*No refund[\s\S]*Comfort[\s\S]*\+IDR\s?360,000[\s\S]*up to 2 days before[\s\S]*Flexi[\s\S]*\+IDR\s?720,000[\s\S]*refund up to 7 days before/,
       );
       assert.match(
         await page.locator(".plan-package .pay-total").textContent(),
-        /Comfort fare \(\+10%\) IDR\s?240,000\s*IDR\s?2,640,000/,
+        /Comfort fare \(\+10%\) IDR\s?360,000\s*IDR\s?3,960,000/,
       );
     },
   });
   let sent = mock.orders.get(comfortId);
-  assert.equal(sent.amount, 2640000);
+  assert.equal(sent.amount, 3960000);
   assert.deepEqual(
     sent.items.map((i) => [i.id, i.price, i.quantity]),
     [
-      ["diving-0", 1200000, 2],
-      ["fare-comfort", 240000, 1],
+      ["diving-0", 1800000, 2],
+      ["fare-comfort", 360000, 1],
     ],
   );
   assert.match(
     await page.locator(".zs-details").textContent(),
-    /Comfort fare \(\+10%\)[\s\S]*IDR\s?2,640,000/,
+    /Comfort fare \(\+10%\)[\s\S]*IDR\s?3,960,000/,
   );
   let booking = await byOrder(comfortId);
   assert.deepEqual(booking.payment.fare, {
     tier: "comfort",
     percent: 10,
-    markup: 240000,
+    markup: 360000,
     refundDays: 7,
     rescheduleDays: 2,
-    refundable: 2400000,
+    refundable: 3600000,
   });
   assert.match(booking.notes, /Tarif Comfort/);
   assert.match(booking.payment.manageToken, /^[0-9a-f-]{36}$/);
@@ -264,29 +264,29 @@ try {
     people: 1,
     name: "Tamu Flexi",
   });
-  assert.equal(mock.orders.get(flexiId).amount, 1440000);
+  assert.equal(mock.orders.get(flexiId).amount, 2160000);
   await page.getByRole("link", { name: "Manage booking" }).click();
   await page.waitForURL(/\/booking\//);
   assert.match(
     await page.locator(".manage-fare").textContent(),
     new RegExp(
-      `Fare Flexi \\+20%[\\s\\S]*Change the date until ${longDate(plus(7))}[\\s\\S]*Cancel for a refund of IDR\\s?1,200,000 until ${longDate(plus(2))}`,
+      `Fare Flexi \\+20%[\\s\\S]*Change the date until ${longDate(plus(7))}[\\s\\S]*Cancel for a refund of IDR\\s?1,800,000 until ${longDate(plus(2))}`,
     ),
   );
   await page.getByRole("button", { name: "Cancel booking" }).click();
   await page
-    .getByRole("button", { name: /Yes, cancel and refund IDR\s?1,200,000/ })
+    .getByRole("button", { name: /Yes, cancel and refund IDR\s?1,800,000/ })
     .click();
   await page
     .locator(".manage-state", {
-      hasText: "The refund of IDR 1,200,000 is being processed",
+      hasText: "The refund of IDR 1,800,000 is being processed",
     })
     .waitFor();
   booking = await byOrder(flexiId);
   assert.equal(booking.status, "cancelled");
   assert.equal(booking.payment.status, "paid");
   assert.equal(booking.payment.refund.status, "requested");
-  assert.equal(booking.payment.refund.amount, 1200000);
+  assert.equal(booking.payment.refund.amount, 1800000);
   // The team marks the refund as sent; it goes out in the cash book.
   await a.goto(base + "/admin/calendar", { waitUntil: "networkidle" });
   const row = a.locator("tr", { hasText: "Tamu Flexi" });
@@ -295,7 +295,7 @@ try {
   const box = a.locator(".admin-fare-box");
   assert.match(
     await box.textContent(),
-    /Tarif Flexi \+20%[\s\S]*Kenaikan tarif Rp\s?240\.000[\s\S]*Refund diminta Rp\s?1\.200\.000/,
+    /Tarif Flexi \+20%[\s\S]*Kenaikan tarif Rp\s?360\.000[\s\S]*Refund diminta Rp\s?1\.800\.000/,
   );
   await box.getByLabel("Catatan refund (mis. nomor transfer)").fill("TRF-0042");
   await box
@@ -318,12 +318,12 @@ try {
   assert.ok(refundLine, "the refund is in the cash book");
   assert.deepEqual(
     [refundLine.kind, refundLine.category, refundLine.amount],
-    ["out", "refund", 1200000],
+    ["out", "refund", 1800000],
   );
   await page.reload({ waitUntil: "networkidle" });
   assert.match(
     await page.locator(".manage-state").textContent(),
-    /the refund of IDR\s?1,200,000 was sent on/,
+    /the refund of IDR\s?1,800,000 was sent on/,
   );
 
   // Standard: the date is only moved by the team, nothing to do here.
@@ -425,13 +425,13 @@ try {
   assert.equal((await state()).content.fares.comfort.percent, 15);
   await page.goto(base + "/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   await page.locator("#inquiry-participants").fill("1");
   assert.match(
     await page.locator(".plan-fares").textContent(),
-    /Comfort\+IDR\s?180,000[\s\S]*refund up to 10 days before/,
+    /Comfort\+IDR\s?270,000[\s\S]*refund up to 10 days before/,
   );
   const bad = structuredClone((await state()).content);
   bad.fares.flexi.percent = 0;
@@ -454,7 +454,7 @@ try {
   );
   await page.goto(base + "/diving", { waitUntil: "networkidle" });
   await page
-    .getByRole("button", { name: "Add Discovery Dive to the cart" })
+    .getByRole("button", { name: "Add Discovery Dive, 1 dive to the cart" })
     .click();
   await page.locator(".activity-cart-bar .button").click();
   assert.equal(await page.locator(".plan-fares").count(), 0);
@@ -463,7 +463,7 @@ try {
     headers: { Origin: base },
     data: {
       activity: "diving",
-      lines: [{ item: 0, itemName: "Discovery Dive", quantity: 1 }],
+      lines: [{ item: 0, itemName: "Discovery Dive, 1x selam", quantity: 1 }],
       fare: "flexi",
       participants: 1,
       date: plus(6),

@@ -113,7 +113,7 @@ test("orders are priced with their fare on the server", () => {
       {
         activity: "diving",
         lines: [
-          { item: 0, itemName: "Discovery Dive", quantity: 2 },
+          { item: 0, itemName: "Discovery Dive, 1x selam", quantity: 2 },
           {
             addOn: "extras-dokumentasi",
             itemName: "Dokumentasi",
@@ -129,17 +129,17 @@ test("orders are priced with their fare on the server", () => {
     );
   const comfort = diving("comfort");
   // 10% of the two dives, not of the add-on.
-  assert.equal(comfort.amount, 2 * 1_200_000 + 500_000 + 240_000);
+  assert.equal(comfort.amount, 2 * 1_800_000 + 500_000 + 360_000);
   assert.deepEqual(comfort.lines.at(-1), {
     id: "fare-comfort",
     name: { id: "Tarif Comfort (+10%)", en: "Comfort fare (+10%)" },
-    price: 240_000,
+    price: 360_000,
     quantity: 1,
     fare: true,
   });
-  assert.equal(comfort.fare.refundable, 2_900_000);
+  assert.equal(comfort.fare.refundable, 4_100_000);
   const standard = diving(undefined);
-  assert.equal(standard.amount, 2_900_000);
+  assert.equal(standard.amount, 4_100_000);
   assert.equal(standard.fare.tier, "standard");
   assert.equal(
     standard.lines.some((line) => line.fare),

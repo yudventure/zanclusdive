@@ -119,14 +119,15 @@ try {
       await page.locator(".plan-add option").count(),
       packages.length + 1,
     );
-    // Gear, cameras and services from the other lists are add-ons, after
-    // the main packages. Diving offers them by default.
+    // Cameras, the dive computer and documentation are add-ons, after the
+    // main packages. Diving offers them by default; the divemaster and the
+    // dive gear come with every 2026 package.
     const addOns = addOnItems(
       originals.content.priceList,
       key,
       originals.content.shop.products,
     );
-    assert.equal(addOns.length, key === "diving" ? 8 : 0);
+    assert.equal(addOns.length, key === "diving" ? 5 : 0);
     assert.equal(
       await page.locator(".activity-addon-list li").count(),
       addOns.length,
@@ -139,9 +140,12 @@ try {
       assert.deepEqual(
         packages.map((item) => item.name.id),
         [
-          "Discovery Dive",
-          "Fun Dive Pesisir Waigeo",
-          "Fun Dive Kri, Mansuar & Arborek",
+          "Discovery Dive, 1x selam",
+          "Discovery Dive, 2x selam",
+          "Discovery Dive, 3x selam",
+          "Fun Dive Waigeo",
+          "Fun Dive Kri, Mansuar & Arborek, 2x selam",
+          "Fun Dive Kri, Mansuar & Arborek, 3x selam",
           "Fun Dive Piaynemo",
         ],
       );
@@ -164,28 +168,40 @@ try {
         );
       else
         assert.ok(lonePhoto.y + lonePhoto.height <= loneName.y, "photo above");
-      // No colored line down the side, and what each fun dive includes is a
-      // checked list inside its card.
+      // No colored line down the side, and what each fun dive includes and
+      // does not include are lists inside its card.
       assert.equal(
         await lone.evaluate((el) => getComputedStyle(el).borderLeftWidth),
         "1px",
       );
-      assert.deepEqual(
-        await page
-          .locator(".activity-prices > li", {
-            hasText: "Fun Dive Kri, Mansuar & Arborek",
-          })
-          .locator(".activity-price-includes li")
-          .allTextContents(),
-        packages.find((item) => item.id === "diving-fun-dive-dampier").includes
-          .id,
+      const dampier = page.locator(".activity-prices > li", {
+        hasText: "Fun Dive Kri, Mansuar & Arborek, 2x selam",
+      });
+      const dampierItem = packages.find(
+        (item) => item.id === "diving-fun-dive-dampier",
       );
-      // The fun dives are priced per diver and follow the participants.
       assert.deepEqual(
-        packages.slice(1).map((item) => [item.price, item.unit.id]),
+        await dampier.locator(".activity-price-includes li").allTextContents(),
+        dampierItem.includes.id,
+      );
+      assert.deepEqual(
+        await dampier.locator(".activity-price-excludes li").allTextContents(),
+        dampierItem.excludes.id,
+      );
+      assert.equal(
+        await dampier.locator(".activity-price-excludes b").textContent(),
+        "Belum termasuk",
+      );
+      // The 2026 prices: Discovery Dive per person, the fun dives per diver.
+      assert.deepEqual(
+        packages.map((item) => [item.price, item.unit.id]),
         [
-          [2100000, "/ penyelam"],
+          [1800000, "/ orang"],
+          [2000000, "/ orang"],
+          [2500000, "/ orang"],
+          [2450000, "/ penyelam"],
           [2700000, "/ penyelam"],
+          [3000000, "/ penyelam"],
           [4000000, "/ penyelam"],
         ],
       );
@@ -355,7 +371,7 @@ try {
     if (key === "diving")
       assert.match(
         await page.locator(".plan-summary-list").textContent(),
-        /PaketDiscovery Dive × 3 orangAdd-onDokumentasi × 1 hari/,
+        /PaketDiscovery Dive, 1x selam × 3 orangAdd-onDokumentasi × 1 hari/,
       );
     const url = new URL(
       await page
@@ -577,8 +593,8 @@ try {
   );
   assert.equal(
     await divingAddOns.locator("input:checked").count(),
-    8,
-    "diving starts with its guide, gear, cameras and documentation",
+    5,
+    "diving starts with its computer, cameras and documentation",
   );
   await divingAddOns
     .getByRole("checkbox", { name: /^Antar jemput mobil/ })
@@ -643,7 +659,7 @@ try {
     .waitFor();
   priced = (await state()).content.priceList;
   assert.ok(!priced.addOns.diving.includes(car.id));
-  assert.equal(priced.addOns.diving.length, 8);
+  assert.equal(priced.addOns.diving.length, 5);
   await page.goto(site + "/snorkeling", { waitUntil: "networkidle" });
   assert.equal(
     await page.locator("h1").textContent(),

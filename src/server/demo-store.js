@@ -22,6 +22,7 @@ import {
   withActivityRefresh,
 } from "../content-i18n.js";
 import { withPriceList } from "../price-list.js";
+import { withCourses } from "../course-model.js";
 import { withCalendar } from "../calendar-model.js";
 import {
   assertBookable,
@@ -133,7 +134,11 @@ function store() {
       }
       const titled = withSplitProducts(
         withCalendar(
-          withPriceList(withActivityRefresh(withRajaAmpatTitle(state.content))),
+          withCourses(
+            withPriceList(
+              withActivityRefresh(withRajaAmpatTitle(state.content)),
+            ),
+          ),
         ),
       );
       if (JSON.stringify(titled) !== JSON.stringify(state.content)) {
