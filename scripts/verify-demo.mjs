@@ -67,7 +67,8 @@ try {
       name: /^Selamat (pagi|siang|sore|malam), tim Zanclus\.$/,
     })
     .waitFor();
-  assert.equal(await page.locator(".admin-kpi-grid .admin-stat").count(), 6);
+  // Six reservation tiles and two for Dive Shop purchases.
+  assert.equal(await page.locator(".admin-kpi-grid .admin-stat").count(), 8);
   assert.equal(await page.locator(".admin-bar").count(), 7);
   await page.getByRole("button", { name: "30 hari", exact: true }).click();
   assert.equal(await page.locator(".admin-bar").count(), 30);
