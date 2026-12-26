@@ -85,6 +85,22 @@ test("localhost TCP uses IPv4 while explicit hosts and sockets are preserved", (
   assert.equal(socket.socketPath, "/tmp/mysql.sock");
 });
 
+test("the server's RSA key may be fetched only over loopback without TLS", () => {
+  for (const host of ["localhost", "127.0.0.1", "127.0.1.1", "::1"])
+    assert.equal(
+      mysqlSettings({ ...valid, MYSQL_HOST: host }).allowPublicKeyRetrieval,
+      true,
+      host,
+    );
+  for (const env of [
+    valid,
+    { ...valid, MYSQL_HOST: "127.example.test" },
+    { ...valid, MYSQL_HOST: "localhost", MYSQL_SSL: "true" },
+    { ...valid, MYSQL_HOST: "localhost", MYSQL_SOCKET: "/tmp/mysql.sock" },
+  ])
+    assert.equal("allowPublicKeyRetrieval" in mysqlSettings(env), false);
+});
+
 test("bad port, URL hostname, and pasted secret placeholders are blocked", () => {
   assert.ok(
     configurationIssues({ ...valid, MYSQL_PORT: "not-a-port" }).some(

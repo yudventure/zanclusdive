@@ -12,6 +12,7 @@ const messages = {
   EHOSTUNREACH: "Server MySQL tidak dapat dijangkau. Periksa akses jaringan dari aplikasi Node.js dengan Hostinger.",
   ENETUNREACH: "Jaringan menuju MySQL tidak dapat dijangkau. Periksa akses jaringan dari aplikasi Node.js dengan Hostinger.",
   PROTOCOL_CONNECTION_LOST: "Koneksi MySQL terputus. Coba lagi; jika berlanjut, periksa layanan database di Hostinger.",
+  PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED: "MySQL meminta kunci RSA server untuk login tanpa TLS, dan itu hanya diizinkan untuk database di server yang sama (localhost). Untuk database di server lain, tambahkan MYSQL_SSL dengan isi true di hPanel, Variabel environment, lalu deploy ulang.",
   HANDSHAKE_SSL_ERROR: "Negosiasi TLS MySQL gagal. Periksa persyaratan MYSQL_SSL dari penyedia database.",
   DEPTH_ZERO_SELF_SIGNED_CERT: "Sertifikat TLS MySQL tidak dipercaya. Minta konfigurasi sertifikat yang benar dari penyedia database; jangan menonaktifkan verifikasi.",
   UNABLE_TO_VERIFY_LEAF_SIGNATURE: "Sertifikat TLS MySQL belum dapat diverifikasi. Periksa konfigurasi sertifikat dengan penyedia database.",
