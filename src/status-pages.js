@@ -3,6 +3,7 @@
 // pages (404, 500, maintenance) and in the standalone HTML pages served for
 // the hosting and the service worker (offline, 502, 503, 504).
 import { statusArt } from "./status-art.js";
+import { wiseGuide } from "./wise-guide.js";
 
 const t = (id, en) => ({ id, en });
 
@@ -178,9 +179,13 @@ Object.assign(statusPages, {
 export const statusNames = Object.keys(statusPages);
 
 const labels = {
-  holder: t("a.n.", "Account name"),
+  holder: t("Atas nama", "Account name"),
+  branch: t("Cabang", "Branch"),
+  branchCode: t("Kode cabang", "Branch code"),
   swift: t("Kode SWIFT", "SWIFT code"),
   address: t("Alamat bank", "Bank address"),
+  country: t("Negara dan mata uang", "Country and currency"),
+  countryValue: t("Indonesia, rupiah (IDR)", "Indonesia, rupiah (IDR)"),
   whatsapp: t("Chat WhatsApp", "Chat on WhatsApp"),
   retry: t("Coba lagi", "Try again"),
   home: t("Kembali ke beranda", "Back to home"),
@@ -256,7 +261,17 @@ export const statusStyles = `
 .zs-account{display:grid;gap:4px;padding:14px 18px;border:1px solid #bef4a566;border-radius:16px;background:#0a3a4d}
 .zs-account small{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#85b7bf}
 .zs-account strong{font-size:24px;letter-spacing:1px;color:#fff;user-select:all}
-.zs-account span{font-size:14px;color:#d8eef0}
+.zs-account dl{display:grid;gap:6px;margin:6px 0 0}
+.zs-account dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;align-items:baseline}
+.zs-account dt{font-size:12px;color:#85b7bf}
+.zs-account dd{margin:0;font-size:14px;color:#e8f5f5;overflow-wrap:anywhere;user-select:all}
+.zs-wise{max-width:480px;margin:14px 0 0;padding:16px 18px;border-radius:16px;background:#ffffff0d}
+.zs-wise p{margin:0;font-size:14px;line-height:1.65;color:#cfe3e6}
+.zs-wise .zs-wise-title{margin:0 0 4px;font-size:15px;font-weight:600;color:#fff}
+.zs-wise ol{margin:12px 0 16px;padding:0;list-style:none;counter-reset:zs-step;display:grid;gap:10px;font-size:14px;line-height:1.6;color:#e8f5f5}
+.zs-wise li{position:relative;padding-left:32px;counter-increment:zs-step}
+.zs-wise li::before{content:counter(zs-step);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#bef4a5;color:#062b3b;font-size:12px;font-weight:700;line-height:22px;text-align:center}
+.zs-wise .zs-btn{padding:12px 18px}
 .zs-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:24px 0 0;max-width:480px;overflow:hidden;border:1px solid #ffffff1f;border-radius:16px;background:#ffffff1f}
 .zs-details div{padding:12px 16px;background:#062b3b}
 .zs-details dt{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#85b7bf}
@@ -282,9 +297,36 @@ export const statusStyles = `
 @keyframes zs-rise{0%{transform:translateY(8px);opacity:.4}50%{opacity:1}100%{transform:translateY(-10px);opacity:.4}}
 @keyframes zs-float{to{transform:translateY(-110vh)}}
 @keyframes zs-pulse{50%{box-shadow:0 0 0 8px #bef4a500}}
-@media (max-width:860px){.zs{padding:24px 20px 40px;place-items:start center}.zs-inner{grid-template-columns:minmax(0,1fr);gap:0}.zs-copy{display:contents}.zs-top{order:-2}.zs-art{order:-1;max-width:320px;width:100%;margin:18px auto 0}.zs-eyebrow,.zs-until{justify-self:start}.zs-eyebrow{margin-top:18px}.zs-text{font-size:15px}.zs-btn{padding:14px 18px}}
+@media (max-width:860px){.zs-account dl div{grid-template-columns:minmax(0,1fr);gap:2px}.zs{padding:24px 20px 40px;place-items:start center}.zs-inner{grid-template-columns:minmax(0,1fr);gap:0}.zs-copy{display:contents}.zs-top{order:-2}.zs-art{order:-1;max-width:320px;width:100%;margin:18px auto 0}.zs-eyebrow,.zs-until{justify-self:start}.zs-eyebrow{margin-top:18px}.zs-text{font-size:15px}.zs-btn{padding:14px 18px}}
 @media (prefers-reduced-motion:reduce){.zs-bob,.zs-rise,.zs-sea span,.zs-eyebrow::before{animation:none}}
 `;
+
+// One bank account in full, for a transfer from Indonesia or abroad. The
+// number is the big line; the rest are labelled rows, the optional ones
+// only when filled in.
+function accountCard(a, lang) {
+  const rows = [
+    [labels.holder[lang], a.holder],
+    [labels.branch[lang], a.branch],
+    [labels.branchCode[lang], a.branchCode],
+    [labels.swift[lang], a.swift],
+    [labels.address[lang], a.address],
+    [labels.country[lang], labels.countryValue[lang]],
+  ].filter(([, value]) => value);
+  return `<div class="zs-account"><small>${escape(a.bank)}</small><strong>${escape(a.number)}</strong><dl>${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl></div>`;
+}
+
+// How to pay from abroad with Wise, with the exact rupiah to set as the
+// amount the recipient gets.
+function wiseBox({ link, amount }, lang) {
+  const w = wiseGuide[lang];
+  return `<div class="zs-wise"><p class="zs-wise-title">${w.title}</p><p>${w.text}</p><ol>${w
+    .steps(escape(amount))
+    .map((step) => `<li>${step}</li>`)
+    .join(
+      "",
+    )}</ol><a class="zs-btn" href="${escape(link)}" target="_blank" rel="noopener noreferrer">${w.open}</a></div>`;
+}
 
 // Body of a status page. kind is a key of statusPages. Links are plain
 // links so the page also works without JavaScript.
@@ -301,6 +343,7 @@ export function statusMarkup({
   whatsappText = "",
   links = [],
   accounts = [],
+  wise = null,
   styles = true,
 }) {
   const page = statusPages[kind] ?? statusPages[500];
@@ -335,7 +378,8 @@ export function statusMarkup({
       <p class="zs-text">${page.text[lang]}</p>
       ${message ? `<div class="zs-note"><small>${labels.note[lang]}</small><p>${escape(message)}</p></div>` : ""}
       ${when ? `<p class="zs-until">${labels.until[lang]}: <strong>${escape(when)}</strong></p>` : ""}
-      ${accounts.length ? `<div class="zs-accounts">${accounts.map((a) => `<div class="zs-account"><small>${escape(a.bank)}</small><strong>${escape(a.number)}</strong><span>${labels.holder[lang]} ${escape(a.holder)}</span>${a.swift ? `<span>${labels.swift[lang]} ${escape(a.swift)}</span>` : ""}${a.address ? `<span>${labels.address[lang]} ${escape(a.address)}</span>` : ""}</div>`).join("")}</div>` : ""}
+      ${accounts.length ? `<div class="zs-accounts">${accounts.map((a) => accountCard(a, lang)).join("")}</div>` : ""}
+      ${accounts.length && wise?.link ? wiseBox(wise, lang) : ""}
       ${details.length ? `<dl class="zs-details">${details.map(([label, value]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>` : ""}
       <div class="zs-actions">${links
         .map(

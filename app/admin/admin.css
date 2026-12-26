@@ -2578,8 +2578,10 @@ strong.admin-overdue {
   display: grid;
   gap: 4px;
 }
+/* Branch name, branch code and the bank's address share the second line
+   of an account. */
 .admin-account-address {
-  grid-column: 1 / -1;
+  grid-column: span 2;
   margin-bottom: 10px;
 }
 .admin-account-row {
@@ -2621,6 +2623,9 @@ strong.admin-overdue {
   color: #23495b;
 }
 @media (max-width: 700px) {
+  .admin-account-address {
+    grid-column: 1 / -1;
+  }
   .admin-account-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

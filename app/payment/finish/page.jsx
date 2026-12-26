@@ -3,7 +3,7 @@ import { publicContent } from "../../../src/server/store.js";
 import { syncPayment } from "../../../src/server/payments.js";
 import { requestLocale } from "../../../src/server/locale.js";
 import { bookingReference } from "../../../src/booking-model.js";
-import { paymentItemLabel } from "../../../src/payment-model.js";
+import { paymentItemLabel, wiseFor } from "../../../src/payment-model.js";
 import { dictionary, formatIDR, localeHref } from "../../../src/i18n.js";
 import { fareNames } from "../../../src/fare-model.js";
 import { witDateTime } from "../../../src/booking-mail.js";
@@ -62,6 +62,15 @@ export default async function Page({ searchParams }) {
           : p.whatsappAfter(reference)
       }
       accounts={transfer ? (content.payments?.accounts ?? []) : []}
+      // Guests abroad are pointed to Wise, with the rupiah to send.
+      wise={
+        transfer && wiseFor(content.payments)
+          ? {
+              link: wiseFor(content.payments),
+              amount: formatIDR(payment.amount, locale),
+            }
+          : null
+      }
       // A paid booking links to the guest's own page, where the fare's
       // date change or refund is made.
       links={

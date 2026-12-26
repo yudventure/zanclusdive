@@ -17,6 +17,7 @@ import {
 import {
   paymentOutcome,
   paypalAmount,
+  wiseFor,
   withPaymentStatus,
 } from "../payment-model.js";
 import {
@@ -89,6 +90,8 @@ export const paymentOptions = (content) => ({
   sandbox: !midtransProduction(),
   paypalSandbox: !paypalLive(),
   paypalRate: content.payments?.paypal?.rate ?? 16000,
+  // The Wise link for guests who transfer from abroad, or null.
+  wise: transferReady(content) ? wiseFor(content.payments) : null,
 });
 
 // The public address of the website, for the page Midtrans returns to.

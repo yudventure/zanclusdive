@@ -48,6 +48,8 @@ Tidak perlu memasukkan nilai tersebut ke file repository. Jangan menggunakan con
 
 Jika penyedia database mensyaratkan TLS, atur `MYSQL_SSL=true`. Sertifikat tetap diverifikasi; aplikasi tidak menonaktifkan verifikasi TLS.
 
+Sejak mysql2 3.26, user MySQL 8 dengan `caching_sha2_password` yang login tanpa TLS ditolak (`PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`) kecuali pengambilan kunci RSA server diizinkan. Aplikasi mengizinkannya hanya untuk database di server yang sama (`localhost`, `127.x.x.x`, `::1`), karena tidak ada jaringan di antaranya. Database di server lain memakai `MYSQL_SSL=true`. MariaDB, yang umum di hosting Hostinger, tidak memakai cara login ini. Diuji dengan MySQL 8.0 dan MariaDB 10.11 lewat `scripts/verify-database-check.mjs` dan `scripts/verify-checkout-methods.mjs`.
+
 `NEXT_PUBLIC_WHATSAPP_NUMBER` tetap menjadi default awal website. Setelah CMS aktif, nomor dan konten dapat diganti melalui menu CMS tanpa rebuild. `NEXT_PUBLIC_SITE_URL=https://zanclusdivecenter.com` dipakai untuk link kanonik, sitemap, dan gambar share; tanpa variabel ini situs memakai alamat itu juga.
 
 ## 3. Deploy dan masuk
@@ -279,7 +281,7 @@ Tamu yang mengisi email menerima email ber-logo Zanclus dalam bahasa Indonesia a
 Pengaturan ada di **Keuangan → Pembayaran online → Email tamu & invoice** (superadmin dan keuangan):
 
 - **Batas waktu pembayaran**: 1 jam sampai 3 hari, bawaan 24 jam. Link Midtrans kedaluwarsa pada batas ini.
-- **Rekening untuk transfer bank**: sampai 3 rekening; tampil di email tagihan transfer dan di halaman transfer setelah tamu memesan di website. Isi juga **Kode SWIFT** (8 atau 11 huruf, misalnya BMRIIDJA untuk Mandiri, CENAIDJA untuk BCA) agar tamu dari luar negeri bisa transfer internasional. **Alamat bank** (alamat cabang, misalnya Jl. Raya Waisai, Raja Ampat, Indonesia) melengkapinya, karena bank pengirim di luar negeri sering memintanya. Keduanya tampil di bawah nama pemilik rekening dan boleh dikosongkan.
+- **Rekening untuk transfer bank**: sampai 3 rekening; tampil di email tagihan transfer dan di halaman transfer setelah tamu memesan di website. Isi juga **Nama cabang** (misalnya KCP Waisai), **Kode cabang** (tertulis di buku tabungan, atau tanyakan ke bank), **Kode SWIFT** (8 atau 11 huruf, misalnya BMRIIDJA untuk Mandiri, CENAIDJA untuk BCA), dan **Alamat bank** (misalnya Jl. Raya Waisai, Raja Ampat, Indonesia), karena bank pengirim di luar negeri sering memintanya. Semuanya tampil di halaman transfer dan email tagihan, dan yang kosong tidak ditampilkan.
 - **Catatan di invoice**: mis. ketentuan pembatalan, dalam bahasa Indonesia dan Inggris.
 - **Salinan setiap email ke**: email kantor yang menerima salinan (BCC) untuk arsip.
 - **Pratinjau** dan **Kirim ke email saya** menampilkan contoh setiap email dengan pengaturan yang sudah disimpan.
@@ -298,7 +300,7 @@ Centang **Kirim email ke tamu setelah disimpan** untuk mengirim email saat menyi
 
 Di **Keuangan → Pembayaran online**, di bawah kartu Midtrans, ada tiga kartu baru. Masing-masing punya sakelar dan tombol simpan sendiri.
 
-- **Transfer bank di checkout**: tamu bisa memilih transfer bank saat memesan di website. Perlu minimal satu rekening di **Rekening untuk transfer bank**. Setelah memesan, tamu melihat rekening, total, dan batas transfer, lalu mengirim bukti lewat WhatsApp. Saat uang masuk, buka reservasinya dan pilih **Pembayaran → Sudah lunas**.
+- **Transfer bank di checkout**: tamu bisa memilih transfer bank saat memesan di website. Perlu minimal satu rekening di **Rekening untuk transfer bank**. Setelah memesan, tamu melihat rekening, total, dan batas transfer, lalu mengirim bukti lewat WhatsApp. Saat uang masuk, buka reservasinya dan pilih **Pembayaran → Sudah lunas**. Centang **Arahkan tamu luar negeri transfer lewat Wise** (menyala sejak awal) menampilkan langkah Wise di checkout, halaman transfer, dan email tagihan transfer. **Tautan Wise** boleh diganti tautan undangan Wise milik Zanclus. Wise mencocokkan nama penerima dengan pemilik rekening, jadi **Atas nama** harus sama persis dengan di bank.
 - **PayPal**: isi environment berikut di hPanel, lalu deploy ulang dan tekan **Tes koneksi PayPal**. Atur **Kurs, rupiah per 1 USD**, karena PayPal menagih dalam dolar AS.
 
 | Variabel | Isi |

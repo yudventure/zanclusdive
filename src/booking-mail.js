@@ -7,6 +7,8 @@ import { localizeContent } from "./content-i18n.js";
 import { socialPlatforms } from "./contact-model.js";
 import { fareNames, fareSettings } from "./fare-model.js";
 import { dictionary } from "./i18n.js";
+import { wiseFor } from "./payment-model.js";
+import { wiseGuide } from "./wise-guide.js";
 
 export const mailKinds = ["order", "invoice", "expired"];
 export const mailKindLabels = {
@@ -234,6 +236,8 @@ const words = {
     holder: "Atas nama",
     swift: "Kode SWIFT",
     swiftUse: "untuk transfer dari luar negeri",
+    branch: "Cabang",
+    branchCode: "Kode cabang",
     bankAddress: "Alamat bank",
     transferNote: (amount, ref) =>
       `Transfer tepat ${amount} dan tulis kode pesanan ${ref} di berita transfer. Setelah itu kirim bukti transfer lewat WhatsApp agar pembayaran segera kami catat.`,
@@ -314,6 +318,8 @@ const words = {
     holder: "Account name",
     swift: "SWIFT code",
     swiftUse: "for international transfers",
+    branch: "Branch",
+    branchCode: "Branch code",
     bankAddress: "Bank address",
     transferNote: (amount, ref) =>
       `Please transfer exactly ${amount} and add booking code ${ref} to the transfer note. Then send the receipt on WhatsApp so we can record your payment right away.`,
@@ -505,6 +511,47 @@ ${socials ? `<br>${socials}` : ""}
 </html>`;
 }
 
+// The branch of a transfer account and its code, on one line when filled.
+function branchLine(a, t) {
+  const parts = [
+    a.branch
+      ? `${esc(t.branch)} <strong style="color:${brand.ink};">${esc(a.branch)}</strong>`
+      : "",
+    a.branchCode
+      ? `${esc(t.branchCode)} <strong style="color:${brand.ink};letter-spacing:.5px;">${esc(a.branchCode)}</strong>`
+      : "",
+  ].filter(Boolean);
+  return parts.length
+    ? `<p style="margin:6px 0 0;font-size:13px;color:${brand.muted};">${parts.join(" · ")}</p>`
+    : "";
+}
+
+// How to pay the bill from abroad with Wise, with the exact rupiah.
+function wiseHtml(link, total, lang) {
+  const w = wiseGuide[lang === "en" ? "en" : "id"];
+  return table(
+    `<tr><td style="background:#eef7f4;border-radius:12px;padding:16px 18px;font-family:${font};">
+<p style="margin:0 0 4px;font-size:15px;font-weight:800;color:${brand.navy};">${esc(w.title)}</p>
+<p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:${brand.ink};">${esc(w.text)}</p>
+<ol style="margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.6;color:${brand.ink};">${w
+      .steps(total)
+      .map((step) => `<li style="margin:0 0 4px;">${esc(step)}</li>`)
+      .join("")}</ol>
+${button(link, w.open, false)}
+</td></tr>`,
+    "margin:4px 0 14px;border-collapse:separate;",
+  );
+}
+function wiseText(link, total, lang) {
+  const w = wiseGuide[lang === "en" ? "en" : "id"];
+  return [
+    w.title,
+    w.text,
+    ...w.steps(total).map((step, i) => `${i + 1}. ${step}`),
+    `${w.open} ${link}`,
+  ].join("\n");
+}
+
 const paragraph = (text, style = "") =>
   `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:${brand.ink};${style}">${text}</p>`;
 const title = (text) =>
@@ -570,6 +617,8 @@ ${manage ? `<p style="margin:6px 0 8px;">${button(manage, t.manage, false)}</p>$
     const hours = payment.dueHours;
     const transfer = payment.provider === "manual";
     const accounts = settings.accounts ?? [];
+    // Guests abroad are pointed to Wise, on transfer bills only.
+    const wise = transfer && accounts.length ? wiseFor(settings) : null;
     const dueText = due ? witDateTime(due, lang) : "";
     const subject =
       lang === "en"
@@ -582,13 +631,13 @@ ${manage ? `<p style="margin:6px 0 8px;">${button(manage, t.manage, false)}</p>$
       ? `${heading(t.transferTitle)}${accounts
           .map((a) =>
             table(
-              `<tr><td style="padding:14px 18px;font-family:${font};"><p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:${brand.muted};font-weight:700;">${esc(t.bank)} ${esc(a.bank)}</p><p style="margin:0 0 4px;font-size:21px;letter-spacing:1px;font-weight:800;color:${brand.navy};">${esc(a.number)}</p><p style="margin:0;font-size:14px;color:${brand.ink};">${esc(t.holder)} <strong>${esc(a.holder)}</strong></p>${a.swift ? `<p style="margin:6px 0 0;font-size:13px;color:${brand.muted};">${esc(t.swift)} <strong style="color:${brand.ink};letter-spacing:.5px;">${esc(a.swift)}</strong> ${esc(t.swiftUse)}</p>` : ""}${a.address ? `<p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:${brand.muted};">${esc(t.bankAddress)} <span style="color:${brand.ink};">${esc(a.address)}</span></p>` : ""}</td></tr>`,
+              `<tr><td style="padding:14px 18px;font-family:${font};"><p style="margin:0 0 4px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:${brand.muted};font-weight:700;">${esc(t.bank)} ${esc(a.bank)}</p><p style="margin:0 0 4px;font-size:21px;letter-spacing:1px;font-weight:800;color:${brand.navy};">${esc(a.number)}</p><p style="margin:0;font-size:14px;color:${brand.ink};">${esc(t.holder)} <strong>${esc(a.holder)}</strong></p>${branchLine(a, t)}${a.swift ? `<p style="margin:6px 0 0;font-size:13px;color:${brand.muted};">${esc(t.swift)} <strong style="color:${brand.ink};letter-spacing:.5px;">${esc(a.swift)}</strong> ${esc(t.swiftUse)}</p>` : ""}${a.address ? `<p style="margin:4px 0 0;font-size:13px;line-height:1.5;color:${brand.muted};">${esc(t.bankAddress)} <span style="color:${brand.ink};">${esc(a.address)}</span></p>` : ""}</td></tr>`,
               `border:1px solid ${brand.line};border-radius:12px;margin:0 0 10px;background:#ffffff;border-collapse:separate;`,
             ),
           )
           .join(
             "",
-          )}${paragraph(esc(t.transferNote(total, reference)), `font-size:14px;color:${brand.muted};`)}${proof ? `<p style="margin:0 0 6px;">${button(proof, t.sendProof)}</p>` : ""}`
+          )}${paragraph(esc(t.transferNote(total, reference)), `font-size:14px;color:${brand.muted};`)}${wise ? wiseHtml(wise, total, lang) : ""}${proof ? `<p style="margin:0 0 6px;">${button(proof, t.sendProof)}</p>` : ""}`
       : payment.redirectUrl
         ? `<p style="margin:22px 0 8px;">${button(payment.redirectUrl, t.pay(total))}</p><p style="margin:0 0 6px;font-size:13px;color:${brand.muted};line-height:1.6;">${esc(t.payHint)}</p>`
         : "";
@@ -626,10 +675,13 @@ ${itemsTable(lines, t, lang, [[t.totalDue, total, true]])}`;
             ...accounts.map(
               (a) =>
                 `- ${a.bank} ${a.number} a.n. ${a.holder}` +
+                (a.branch ? `, ${t.branch} ${a.branch}` : "") +
+                (a.branchCode ? `, ${t.branchCode} ${a.branchCode}` : "") +
                 (a.swift ? `, SWIFT ${a.swift}` : "") +
                 (a.address ? `, ${t.bankAddress} ${a.address}` : ""),
             ),
             t.transferNote(total, reference),
+            wise ? `\n${wiseText(wise, total, lang)}\n` : "",
             proof ? pair(t.sendProof, proof) : "",
           ].join("\n")
         : payment.redirectUrl

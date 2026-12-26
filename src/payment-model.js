@@ -19,6 +19,10 @@ export const defaultPayments = {
   invoiceNote: { id: "", en: "" },
   // Bank transfer offered at the website's checkout, to the accounts above.
   transfer: false,
+  // Guests abroad are pointed to Wise, which sends rupiah to the account
+  // above as a local transfer: cheaper than a bank's international transfer,
+  // and the full amount arrives. The link may be Zanclus' own Wise invite.
+  wise: { enabled: true, link: "https://wise.com/send-money/" },
   // PayPal, charged in US dollars at the team's rate (rupiah per dollar).
   paypal: { enabled: false, rate: 16000 },
   // An email to the team for each booking that comes in from the website,
@@ -47,12 +51,16 @@ export function validatePayments(input) {
   if (copyTo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(copyTo))
     throw new Error("Email salinan invoice tidak valid.");
   const list = Array.isArray(input.accounts) ? input.accounts : [];
-  // The SWIFT code (8 or 11 letters and digits) and the bank's address
-  // let guests abroad send an international transfer; each is kept only
-  // when filled in.
+  // The branch with its code, the SWIFT code (8 or 11 letters and digits)
+  // and the bank's address let guests abroad send an international
+  // transfer; each is kept only when filled in.
   const accounts = list
     .map((a) => {
       const swift = text(a?.swift, "Kode SWIFT", 20)
+        .replace(/\s/g, "")
+        .toUpperCase();
+      const branch = text(a?.branch, "Nama cabang", 80);
+      const branchCode = text(a?.branchCode, "Kode cabang", 20)
         .replace(/\s/g, "")
         .toUpperCase();
       const address = text(a?.address, "Alamat bank", 200);
@@ -60,11 +68,13 @@ export function validatePayments(input) {
         bank: text(a?.bank, "Nama bank", 40),
         number: text(a?.number, "Nomor rekening", 30),
         holder: text(a?.holder, "Atas nama", 80),
+        ...(branch ? { branch } : {}),
+        ...(branchCode ? { branchCode } : {}),
         ...(swift ? { swift } : {}),
         ...(address ? { address } : {}),
       };
     })
-    .filter((a) => a.bank || a.number || a.holder || a.swift || a.address);
+    .filter((a) => Object.values(a).some(Boolean));
   if (accounts.length > accountLimit)
     throw new Error(`Maksimal ${accountLimit} rekening transfer.`);
   for (const a of accounts) {
@@ -76,7 +86,16 @@ export function validatePayments(input) {
       throw new Error(
         "Kode SWIFT terdiri dari 8 atau 11 huruf dan angka, misalnya BMRIIDJA.",
       );
+    if (a.branchCode && !/^[A-Z0-9-]{2,12}$/.test(a.branchCode))
+      throw new Error(
+        "Kode cabang terdiri dari 2 sampai 12 angka atau huruf, misalnya 15402.",
+      );
   }
+  const wiseLink = text(input.wise?.link, "Tautan Wise", 200);
+  if (wiseLink && !isWiseLink(wiseLink))
+    throw new Error(
+      "Tautan Wise harus alamat wise.com, misalnya https://wise.com/send-money/ atau tautan undangan Wise.",
+    );
   const rate =
     input.paypal?.rate === undefined
       ? defaultPayments.paypal.rate
@@ -107,6 +126,10 @@ export function validatePayments(input) {
       en: text(input.invoiceNote?.en, "Catatan invoice (English)", 600),
     },
     transfer: input.transfer === true,
+    wise: {
+      enabled: input.wise?.enabled !== false,
+      link: wiseLink || defaultPayments.wise.link,
+    },
     paypal: { enabled: input.paypal?.enabled === true, rate },
     notify: {
       enabled: input.notify?.enabled !== false,
@@ -114,6 +137,31 @@ export function validatePayments(input) {
       paid: input.notify?.paid !== false,
     },
   };
+}
+
+// Only an https address on Wise' own domain, so the setting can't send
+// guests to another site.
+export function isWiseLink(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+    return (
+      url.protocol === "https:" &&
+      ["wise.com", "transferwise.com"].some(
+        (domain) => host === domain || host.endsWith(`.${domain}`),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
+// The Wise link shown to guests who transfer, or null when the team turned
+// it off. Settings saved before Wise was added show it with the default link.
+export function wiseFor(payments) {
+  if (payments?.wise?.enabled === false) return null;
+  const link = payments?.wise?.link;
+  return link && isWiseLink(link) ? link : defaultPayments.wise.link;
 }
 
 // The US dollars PayPal charges for an amount in rupiah, rounded up to the

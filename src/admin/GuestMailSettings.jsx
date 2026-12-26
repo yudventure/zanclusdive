@@ -29,7 +29,15 @@ export default function GuestMailSettings({
   const accounts = settings.accounts ?? [];
   const rows = [...accounts];
   while (rows.length < accountLimit)
-    rows.push({ bank: "", number: "", holder: "", swift: "", address: "" });
+    rows.push({
+      bank: "",
+      number: "",
+      holder: "",
+      branch: "",
+      branchCode: "",
+      swift: "",
+      address: "",
+    });
   const setAccount = (index, key, value) => {
     const next = rows.map((row, i) =>
       i === index ? { ...row, [key]: value } : row,
@@ -122,10 +130,12 @@ export default function GuestMailSettings({
       <h3 className="admin-guest-mail-title">Rekening untuk transfer bank</h3>
       <p className="admin-subtle">
         Tampil di email tagihan transfer dan di halaman transfer setelah tamu
-        memesan di website. Isi sampai {accountLimit} rekening. Kode SWIFT (8
-        atau 11 huruf, misalnya BMRIIDJA untuk Mandiri atau CENAIDJA untuk BCA)
-        dan alamat cabang bank dipakai tamu luar negeri untuk transfer
-        internasional. Boleh dikosongkan.
+        memesan di website. Isi sampai {accountLimit} rekening. Nama cabang,
+        kode cabang, kode SWIFT (8 atau 11 huruf, misalnya BMRIIDJA untuk
+        Mandiri atau CENAIDJA untuk BCA), dan alamat bank dipakai tamu luar
+        negeri untuk transfer internasional. Kode cabang tertulis di buku
+        tabungan atau bisa ditanyakan ke bank. Isi selengkap mungkin, yang
+        kosong tidak ditampilkan.
       </p>
       <div className="admin-account-rows">
         {rows.map((row, i) => (
@@ -163,6 +173,25 @@ export default function GuestMailSettings({
                 value={row.swift ?? ""}
                 onChange={(e) =>
                   setAccount(i, "swift", e.target.value.toUpperCase())
+                }
+              />
+            </Field>
+            <Field label="Nama cabang">
+              <input
+                maxLength={80}
+                placeholder="KCP Waisai"
+                value={row.branch ?? ""}
+                onChange={(e) => setAccount(i, "branch", e.target.value)}
+              />
+            </Field>
+            <Field label="Kode cabang">
+              <input
+                maxLength={12}
+                autoCapitalize="characters"
+                placeholder="15402"
+                value={row.branchCode ?? ""}
+                onChange={(e) =>
+                  setAccount(i, "branchCode", e.target.value.toUpperCase())
                 }
               />
             </Field>

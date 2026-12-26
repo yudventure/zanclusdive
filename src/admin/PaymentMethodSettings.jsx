@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Field } from "./fields.jsx";
 import {
+  defaultPayments,
   notifyEmailLimit,
   paypalAmount,
   paypalRateLimits,
@@ -95,6 +96,7 @@ export default function PaymentMethodSettings({
   busy,
 }) {
   const accounts = settings.accounts ?? [];
+  const wise = { ...defaultPayments.wise, ...settings.wise };
   const paypal = { enabled: false, rate: 16000, ...settings.paypal };
   const paypalStatus = status?.paypal ?? {};
   const notify = { enabled: true, emails: [], paid: true, ...settings.notify };
@@ -147,6 +149,43 @@ export default function PaymentMethodSettings({
               : "Belum ada rekening. Isi Rekening untuk transfer bank di bawah, lalu simpan. Pilihan transfer baru tampil setelah ada rekening."}
           </li>
         </ul>
+        <label className="admin-check">
+          <input
+            type="checkbox"
+            checked={wise.enabled}
+            onChange={(e) =>
+              onChange({ wise: { ...wise, enabled: e.target.checked } })
+            }
+          />
+          Arahkan tamu luar negeri transfer lewat Wise
+        </label>
+        <p className="admin-subtle">
+          Wise mengirim rupiah ke rekening di atas sebagai transfer dalam
+          negeri, jadi lebih murah dari transfer bank internasional dan
+          jumlahnya sampai utuh. Di checkout, di halaman transfer, dan di email
+          tagihan transfer, tamu melihat langkahnya, termasuk mengisi jumlah
+          yang diterima tepat sebesar tagihannya. Wise hanya meminta atas nama,
+          bank, dan nomor rekening, dan mencocokkan nama dengan pemilik
+          rekening, jadi pastikan Atas nama sama persis dengan di bank.
+        </p>
+        {wise.enabled && (
+          <div className="admin-form-grid">
+            <Field
+              label="Tautan Wise"
+              hint="Boleh diganti tautan undangan Wise milik Zanclus. Hanya alamat wise.com."
+            >
+              <input
+                type="url"
+                maxLength={200}
+                placeholder={defaultPayments.wise.link}
+                value={wise.link}
+                onChange={(e) =>
+                  onChange({ wise: { ...wise, link: e.target.value } })
+                }
+              />
+            </Field>
+          </div>
+        )}
         {save("Simpan transfer bank")}
       </form>
 

@@ -171,6 +171,9 @@ try {
   await a.getByLabel("Bank 1").fill("BCA");
   await a.getByLabel("Nomor rekening").first().fill("123 456 7890");
   await a.getByLabel("Atas nama").first().fill("PT Zanclus Dive Center");
+  // The branch and its code, typed with spaces, for transfers from abroad.
+  await a.getByLabel("Nama cabang").first().fill("KCP Waisai");
+  await a.getByLabel("Kode cabang").first().fill("06 11");
   // Typed in lower case, saved as the bank's SWIFT code.
   await a.getByLabel("Kode SWIFT").first().fill("cenaidja");
   await a
@@ -180,6 +183,21 @@ try {
   await a.getByRole("button", { name: "Simpan pengaturan email" }).click();
   await a.getByText("Pengaturan email tamu tersimpan.").waitFor();
   await transferCard.locator(".admin-dev-switch").click();
+  // Wise is suggested by default; a link outside wise.com is refused.
+  assert.equal(
+    await transferCard
+      .getByLabel("Arahkan tamu luar negeri transfer lewat Wise")
+      .isChecked(),
+    true,
+  );
+  await transferCard.getByLabel("Tautan Wise").fill("https://example.com/");
+  await transferCard
+    .getByRole("button", { name: "Simpan transfer bank" })
+    .click();
+  await a.getByText(/Tautan Wise harus alamat wise\.com/).waitFor();
+  await transferCard
+    .getByLabel("Tautan Wise")
+    .fill("https://wise.com/invite/dic/zanclus");
   await saved("Simpan transfer bank");
   assert.match(
     await transferCard.locator(".admin-pay-checks").textContent(),
@@ -262,7 +280,13 @@ try {
   );
   assert.equal(
     await page.locator(".pay-notes").textContent(),
-    "Nothing is charged on the website. We hold your date until the transfer deadline.By booking you agree to our Terms and conditions and Reschedule & refund policy.",
+    "Nothing is charged on the website. We hold your date until the transfer deadline.Paying from abroad? Use Wise to send rupiah to our account. It costs less than an international bank transfer, and the full amount arrives. The steps show next. Open WiseBy booking you agree to our Terms and conditions and Reschedule & refund policy.",
+  );
+  assert.deepEqual(
+    await page
+      .locator(".pay-wise a")
+      .evaluate((link) => [link.getAttribute("href"), link.target]),
+    ["https://wise.com/invite/dic/zanclus", "_blank"],
   );
   // The policies open in a new tab, so the checkout stays.
   assert.deepEqual(
@@ -290,7 +314,17 @@ try {
   );
   assert.match(
     await page.locator(".zs-account").textContent(),
-    /BCA\s*123 456 7890\s*Account name PT Zanclus Dive Center\s*SWIFT code CENAIDJA\s*Bank address Jl\. Raya Waisai, Raja Ampat, Indonesia/,
+    /BCA\s*123 456 7890\s*Account name\s*PT Zanclus Dive Center\s*Branch\s*KCP Waisai\s*Branch code\s*0611\s*SWIFT code\s*CENAIDJA\s*Bank address\s*Jl\. Raya Waisai, Raja Ampat, Indonesia\s*Country and currency\s*Indonesia, rupiah \(IDR\)/,
+  );
+  // Guests abroad get the Wise steps with the exact rupiah to send.
+  const wise = page.locator(".zs-wise");
+  assert.match(
+    await wise.textContent(),
+    /Paying from abroad\? Use Wise[\s\S]*Set the amount the recipient gets to exactly IDR\s?3,600,000[\s\S]*exactly as shown above/,
+  );
+  assert.equal(
+    await wise.getByRole("link", { name: "Open Wise" }).getAttribute("href"),
+    "https://wise.com/invite/dic/zanclus",
   );
   assert.match(
     await page.locator(".zs-details").textContent(),
@@ -324,7 +358,14 @@ try {
   assert.equal(team.replyTo, "tamu@example.com");
   const guestOrder = await nextMail("tamu@example.com", mark);
   assert.match(guestOrder.body, /123 456 7890/);
-  assert.match(guestOrder.body, /SWIFT CENAIDJA/);
+  assert.match(
+    guestOrder.body,
+    /Branch KCP Waisai, Branch code 0611, SWIFT CENAIDJA/,
+  );
+  assert.match(
+    guestOrder.body,
+    /Paying from abroad\? Use Wise[\s\S]*exactly Rp\s?3\.600\.000[\s\S]*Open Wise https:\/\/wise\.com\/invite\/dic\/zanclus/,
+  );
 
   // The open admin rings, shows the booking and counts it in the title.
   await look();
@@ -549,7 +590,7 @@ try {
   );
   assert.match(
     await page.locator(".course-checkout .pay-notes").textContent(),
-    /Nomor rekening tampil setelah ini[\s\S]*Tanggalmu kami tahan sampai batas waktu transfer[\s\S]*Dengan memesan, kamu menyetujui Syarat dan ketentuan dan Kebijakan reschedule & refund\./,
+    /Rekening lengkap tampil setelah ini[\s\S]*Tanggalmu kami tahan sampai batas waktu transfer[\s\S]*Dari luar negeri\? Pakai Wise[\s\S]*Dengan memesan, kamu menyetujui Syarat dan ketentuan dan Kebijakan reschedule & refund\./,
   );
   await page.locator(".course-checkout .pay-submit").click();
   await page.waitForURL(/\/payment\/finish\?order_id=/);
@@ -563,7 +604,11 @@ try {
   );
   assert.match(
     await page.locator(".zs-account").textContent(),
-    /a\.n\. PT Zanclus Dive Center/,
+    /Atas nama\s*PT Zanclus Dive Center\s*Cabang\s*KCP Waisai\s*Kode cabang\s*0611/,
+  );
+  assert.match(
+    await page.locator(".zs-wise").textContent(),
+    /Dari luar negeri\? Transfer lewat Wise[\s\S]*tepat Rp\s?[\d.]+, supaya/,
   );
   // Without the chime the note still shows.
   await look();

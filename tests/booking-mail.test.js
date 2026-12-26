@@ -16,6 +16,7 @@ import {
   mailFor,
   overdue,
   midtransLocked,
+  wiseFor,
 } from "../src/payment-model.js";
 import { midtransIncome } from "../src/finance-model.js";
 import { defaultContent } from "../src/cms-model.js";
@@ -322,6 +323,159 @@ test("a SWIFT code goes with an account, for guests paying from abroad", async (
     locale: "en",
     accounts: saved.accounts,
   });
-  assert.match(page, /<span>SWIFT code BMRIIDJA<\/span>/);
-  assert.match(page, /<span>Bank address Jl\. Raya Waisai, Raja Ampat<\/span>/);
+  assert.match(page, /<dt>SWIFT code<\/dt><dd>BMRIIDJA<\/dd>/);
+  assert.match(
+    page,
+    /<dt>Bank address<\/dt><dd>Jl\. Raya Waisai, Raja Ampat<\/dd>/,
+  );
+});
+
+test("an account is complete with its branch and branch code", async () => {
+  const saved = validatePayments({
+    accounts: [
+      {
+        bank: "Mandiri",
+        number: "160 000 347 4455",
+        holder: "PT Zanclus Dive Center",
+        branch: " KCP Waisai ",
+        branchCode: " 154 02 ",
+        swift: "bmriidja",
+      },
+      { bank: "BCA", number: "123 456 7890", holder: "Zanclus", branch: "" },
+    ],
+  });
+  assert.equal(saved.accounts[0].branch, "KCP Waisai");
+  assert.equal(saved.accounts[0].branchCode, "15402");
+  assert.equal("branch" in saved.accounts[1], false);
+  assert.equal("branchCode" in saved.accounts[1], false);
+  for (const branchCode of ["1", "12345678901234", "15402/1"])
+    assert.throws(
+      () =>
+        validatePayments({
+          accounts: [{ bank: "B", number: "12345", holder: "Z", branchCode }],
+        }),
+      { message: /Kode cabang/ },
+    );
+  // A branch alone is not an account.
+  assert.throws(() => validatePayments({ accounts: [{ branch: "Waisai" }] }), {
+    message: /Lengkapi nama bank/,
+  });
+  const c = structuredClone(defaultContent);
+  c.payments = saved;
+  for (const [lang, html, text] of [
+    [
+      "id",
+      /Cabang <strong[^>]*>KCP Waisai<\/strong> · Kode cabang <strong[^>]*>15402<\/strong>/,
+      /a\.n\. PT Zanclus Dive Center, Cabang KCP Waisai, Kode cabang 15402, SWIFT BMRIIDJA\n/,
+    ],
+    [
+      "en",
+      /Branch <strong[^>]*>KCP Waisai<\/strong> · Branch code <strong[^>]*>15402<\/strong>/,
+      /a\.n\. PT Zanclus Dive Center, Branch KCP Waisai, Branch code 15402, SWIFT BMRIIDJA\n/,
+    ],
+  ]) {
+    const booking = sampleBooking("order", { now, method: "transfer", lang });
+    const mail = bookingMail("order", { booking, content: c, base });
+    assert.match(mail.html, html);
+    assert.match(mail.text, text);
+  }
+  const { statusMarkup } = await import("../src/status-pages.js");
+  const page = statusMarkup({
+    kind: "transferPending",
+    locale: "id",
+    accounts: saved.accounts,
+  });
+  assert.match(
+    page,
+    /<strong>160 000 347 4455<\/strong><dl><div><dt>Atas nama<\/dt><dd>PT Zanclus Dive Center<\/dd><\/div><div><dt>Cabang<\/dt><dd>KCP Waisai<\/dd><\/div><div><dt>Kode cabang<\/dt><dd>15402<\/dd><\/div><div><dt>Kode SWIFT<\/dt><dd>BMRIIDJA<\/dd><\/div>/,
+  );
+  assert.match(
+    page,
+    /<dt>Negara dan mata uang<\/dt><dd>Indonesia, rupiah \(IDR\)<\/dd>/,
+  );
+  // The BCA account has no branch, so no empty row.
+  assert.doesNotMatch(page, /<dd><\/dd>/);
+});
+
+test("guests paying by transfer are pointed to Wise, unless it is off", async () => {
+  // Settings saved before Wise was added show it with the default link.
+  assert.equal(wiseFor({ transfer: true }), "https://wise.com/send-money/");
+  assert.equal(validatePayments({}).wise.enabled, true);
+  assert.equal(
+    validatePayments({
+      wise: { link: " https://wise.com/invite/dic/zanclus " },
+    }).wise.link,
+    "https://wise.com/invite/dic/zanclus",
+  );
+  assert.equal(
+    validatePayments({ wise: { link: "" } }).wise.link,
+    "https://wise.com/send-money/",
+  );
+  for (const link of [
+    "http://wise.com/",
+    "https://wise.com.example.org/",
+    "https://example.com/?wise.com",
+    "javascript:alert(1)",
+  ])
+    assert.throws(() => validatePayments({ wise: { link } }), {
+      message: /Tautan Wise/,
+    });
+  const off = validatePayments({ wise: { enabled: false } });
+  assert.equal(wiseFor(off), null);
+
+  const c = structuredClone(defaultContent);
+  c.payments = validatePayments({
+    transfer: true,
+    accounts: [{ bank: "BCA", number: "123 456 7890", holder: "Zanclus" }],
+  });
+  for (const [lang, title, amount] of [
+    [
+      "id",
+      "Dari luar negeri? Transfer lewat Wise",
+      /tepat Rp\s?[\d.]+, supaya/,
+    ],
+    ["en", "Paying from abroad? Use Wise", /exactly Rp\s?[\d.]+, so no/],
+  ]) {
+    const booking = sampleBooking("order", { now, method: "transfer", lang });
+    const mail = bookingMail("order", { booking, content: c, base });
+    assert.match(mail.html, new RegExp(title.replace("?", "\\?")));
+    assert.match(mail.html, amount);
+    assert.match(mail.html, /href="https:\/\/wise\.com\/send-money\/"/);
+    assert.match(
+      mail.text,
+      /\n1\. [^\n]+\n2\. [^\n]+\n3\. [^\n]+\n4\. [^\n]+\n/,
+    );
+    assert.match(mail.text, /https:\/\/wise\.com\/send-money\//);
+    // A Midtrans bill has nothing to transfer.
+    const online = bookingMail("order", {
+      booking: sampleBooking("order", { now, method: "midtrans", lang }),
+      content: c,
+      base,
+    });
+    assert.doesNotMatch(online.html, /wise\.com/);
+    // Turned off in the admin.
+    const quiet = structuredClone(c);
+    quiet.payments.wise.enabled = false;
+    assert.doesNotMatch(
+      bookingMail("order", { booking, content: quiet, base }).html,
+      /wise\.com/,
+    );
+  }
+  const { statusMarkup } = await import("../src/status-pages.js");
+  const page = statusMarkup({
+    kind: "transferPending",
+    locale: "en",
+    accounts: c.payments.accounts,
+    wise: { link: "https://wise.com/send-money/", amount: "IDR 3,600,000" },
+  });
+  assert.match(page, /Paying from abroad\? Use Wise/);
+  assert.match(page, /recipient gets to exactly IDR 3,600,000/);
+  assert.match(
+    page,
+    /<a class="zs-btn" href="https:\/\/wise\.com\/send-money\/"/,
+  );
+  assert.doesNotMatch(
+    statusMarkup({ kind: "transferPending", locale: "en", accounts: [] }),
+    /class="zs-wise"/,
+  );
 });

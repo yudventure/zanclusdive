@@ -461,7 +461,7 @@ const id = {
       ],
       transfer: [
         "Transfer bank",
-        "Nomor rekening tampil setelah ini. Kirim bukti transfer lewat WhatsApp, lalu tanggalnya kami konfirmasi.",
+        "Rekening lengkap tampil setelah ini. Kirim bukti transfer lewat WhatsApp, lalu tanggalnya kami konfirmasi.",
       ],
       paypal: [
         "PayPal",
@@ -471,6 +471,9 @@ const id = {
     paypalAmount: (usd) => `Sekitar USD ${usd} di PayPal`,
     transferHold:
       "Website tidak menarik uang. Tanggalmu kami tahan sampai batas waktu transfer.",
+    wiseNote:
+      "Dari luar negeri? Pakai Wise untuk mengirim rupiah ke rekening kami. Lebih murah dari transfer bank internasional, dan jumlahnya sampai utuh. Langkahnya tampil setelah ini.",
+    wiseLink: "Buka Wise",
     submitTransfer: "Lanjut ke transfer bank",
     submitPaypal: (usd) => `Bayar USD ${usd} dengan PayPal`,
     savingTransfer: "Menyimpan pesanan…",
@@ -1832,13 +1835,16 @@ const en = {
       ],
       transfer: [
         "Bank transfer",
-        "The account numbers show next. Send the transfer receipt on WhatsApp and we confirm your date.",
+        "The full account details show next. Send the transfer receipt on WhatsApp and we confirm your date.",
       ],
       paypal: ["PayPal", "Paid in US dollars with a PayPal account or a card."],
     },
     paypalAmount: (usd) => `About USD ${usd} on PayPal`,
     transferHold:
       "Nothing is charged on the website. We hold your date until the transfer deadline.",
+    wiseNote:
+      "Paying from abroad? Use Wise to send rupiah to our account. It costs less than an international bank transfer, and the full amount arrives. The steps show next.",
+    wiseLink: "Open Wise",
     submitTransfer: "Continue to bank transfer",
     submitPaypal: (usd) => `Pay USD ${usd} with PayPal`,
     savingTransfer: "Saving your order…",

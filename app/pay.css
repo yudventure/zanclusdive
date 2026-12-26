@@ -47,6 +47,27 @@
 .pay-agree a:hover {
   color: #062b3b;
 }
+/* Guests paying from abroad are pointed to Wise, a little above the small
+   print so it is read before the button. */
+.pay-notes .pay-wise {
+  margin: 2px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef7f4;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #24464f;
+}
+.pay-wise a {
+  font-weight: 600;
+  color: #087873;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.pay-wise a:hover {
+  color: #062b3b;
+}
 .pay-sandbox {
   display: inline-block;
   padding: 4px 10px;

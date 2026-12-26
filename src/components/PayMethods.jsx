@@ -87,6 +87,14 @@ export function PayNotes({ p, method, payments, total, locale = "en" }) {
       <div className="pay-notes">
         {(payments?.methods?.length ?? 0) < 2 && <p>{p.methods.transfer[1]}</p>}
         <p>{p.transferHold}</p>
+        {payments?.wise && (
+          <p className="pay-wise">
+            {p.wiseNote}{" "}
+            <a href={payments.wise} target="_blank" rel="noopener noreferrer">
+              {p.wiseLink}
+            </a>
+          </p>
+        )}
         <PayAgree locale={locale} />
       </div>
     );
