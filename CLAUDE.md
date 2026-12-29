@@ -5,7 +5,10 @@
 - **Situs tidak boleh berjalan dengan paket yang punya celah keamanan.**
   Permintaan pemilik, Oktober 2026, setelah hPanel (Keamanan,
   Vulnerabilities) menandai next 16.4.0 (kritis) dan nodemailer 10.0.10.
-  Daftar di hPanel sama dengan hasil `npm audit`.
+  Daftar hPanel memakai data Patchstack dan bisa lebih dulu dari `npm audit`.
+  Desember 2026 hPanel menandai next di bawah 16.5.2 dan nodemailer di bawah
+  11.4.1 di situs lain milik pemilik saat `npm audit` masih bersih. Bila pemilik menyebut temuan hPanel, perbarui ke
+  versi perbaikan yang disebut hPanel walau pemeriksaan di bawah lolos.
 - **Periksa di awal setiap pekerjaan dengan `npm run cek:keamanan`**
   (`scripts/cek-keamanan.mjs`). Celah baru diumumkan hampir tiap minggu
   untuk paket yang kemarin masih bersih. Bila ada temuan, perbarui paketnya

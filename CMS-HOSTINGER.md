@@ -130,7 +130,7 @@ Kode dikirim lewat akun email SMTP yang diisi di hPanel → Variabel environment
 | Nama | Isi |
 | --- | --- |
 | `SMTP_HOST` | Server SMTP. Email Hostinger: `smtp.hostinger.com`. Gmail: `smtp.gmail.com` |
-| `SMTP_PORT` | `465` (SSL, bawaan). Untuk port 587 isi juga `SMTP_SECURE=false` |
+| `SMTP_PORT` | `465` (SSL, bawaan). Untuk port 587 isi juga `SMTP_SECURE=false`. Di port 587 email hanya terkirim bila server menyalakan STARTTLS, jadi sandi tidak pernah dikirim tanpa enkripsi (`src/smtp-options.js`) |
 | `SMTP_USER` | Alamat email pengirim lengkap, mis. `admin@zanclusdive.com` |
 | `SMTP_PASS` | Password email itu. Untuk Gmail pakai *App Password*, bukan password akun |
 | `SMTP_FROM` | Opsional. Nama dan alamat pengirim, mis. `Zanclus Dive Center <admin@zanclusdive.com>` |

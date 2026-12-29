@@ -1,8 +1,9 @@
 import "server-only";
 import nodemailer from "nodemailer";
+import { smtpOptions } from "../smtp-options.js";
 
 // Email from the website, through the SMTP account set in the hosting
-// panel (Hostinger email: smtp.hostinger.com, port 465).
+// panel (settings in src/smtp-options.js).
 const env = (name) => process.env[name]?.trim() || "";
 export function mailIssues() {
   const issues = [];
@@ -33,16 +34,7 @@ export function maskEmail(email) {
 }
 
 export async function sendMail({ to, subject, text, html, bcc, replyTo }) {
-  const port = Number(env("SMTP_PORT") || 465);
-  const transport = nodemailer.createTransport({
-    host: env("SMTP_HOST"),
-    port,
-    secure: env("SMTP_SECURE") ? env("SMTP_SECURE") === "true" : port === 465,
-    auth: { user: env("SMTP_USER"), pass: process.env.SMTP_PASS },
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000,
-  });
+  const transport = nodemailer.createTransport(smtpOptions());
   const from = mailSender();
   await transport.sendMail({
     from,
@@ -66,5 +58,11 @@ export function mailFailure(error) {
     )
   )
     return "Server email tidak bisa dihubungi. Periksa SMTP_HOST dan SMTP_PORT di hPanel.";
+  // Port 587 without a working STARTTLS. The password is not sent then.
+  if (code === "ETLS")
+    return "Server email tidak membuka sambungan terenkripsi, jadi sandinya tidak dikirim. Pakai SMTP_PORT 465 di hPanel.";
+  // Since nodemailer 11 a malformed address is refused, not repaired.
+  if (code === "EENVELOPE")
+    return "Alamat email pengirim atau penerima tidak sah. Periksa SMTP_FROM di hPanel dan alamat email tamunya.";
   return "Email belum bisa dikirim. Periksa pengaturan SMTP di hPanel.";
 }
