@@ -1,10 +1,25 @@
 // Return variable names and validation messages only, never credential values.
+
+// The database on this same machine, reached over the loopback interface.
+const loopback = (host) =>
+  ["127.0.0.1", "::1", "localhost"].includes(host?.toLowerCase()) ||
+  /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host ?? "");
+
 export function mysqlSettings(env = process.env) {
   const host = env.MYSQL_HOST?.trim();
   const socketPath = env.MYSQL_SOCKET?.trim();
+  const ssl = env.MYSQL_SSL === "true";
   return {
     // IPv6 localhost (::1) can match different MySQL grants from IPv4.
     host: !socketPath && host?.toLowerCase() === "localhost" ? "127.0.0.1" : host,
+    // A MySQL 8 user on caching_sha2_password needs the server's RSA key
+    // for a full login without TLS. mysql2 refuses to fetch it unless asked,
+    // because on a network the key could be swapped. Over loopback there is
+    // no network in between, so it is allowed there; a remote database
+    // without TLS still needs MYSQL_SSL.
+    ...(!ssl && !socketPath && loopback(host)
+      ? { allowPublicKeyRetrieval: true }
+      : {}),
     port: Number(env.MYSQL_PORT?.trim() || 3306),
     database: env.MYSQL_DATABASE?.trim(),
     user: env.MYSQL_USER?.trim(),

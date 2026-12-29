@@ -11,6 +11,7 @@ test("database errors distinguish credentials, network, database, and permission
     ["ENOTFOUND", /MYSQL_HOST/],
     ["ECONNREFUSED", /MYSQL_PORT/],
     ["ETIMEDOUT", /Remote MySQL/],
+    ["PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED", /MYSQL_SSL/],
   ];
   for (const [code, pattern] of cases) {
     const result = databaseFailure({ code });
